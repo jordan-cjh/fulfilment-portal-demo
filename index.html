@@ -429,7 +429,10 @@ canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius
 .dpcols{display:grid;grid-template-columns:repeat(3,44px);gap:2px;border-left:1px solid var(--rule);padding-left:8px}
 .dpcol{height:252px;overflow-y:auto;display:grid;gap:2px;align-content:start;scrollbar-width:none}
 .dpcol::-webkit-scrollbar{display:none}
+.dpcol::after{content:"";height:222px}
 .dpcol button{height:30px;width:100%}
+.dpnote{flex:1;min-width:0;font-size:.78rem;line-height:1.35;color:var(--ink-2);max-width:220px}
+.dpnote b{color:var(--ink);font-weight:600}
 .dpfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
 @media(max-width:600px){
   .dpop{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:200;box-shadow:0 0 0 100vmax rgba(13,18,25,.4),var(--sh-3)}
@@ -440,6 +443,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius
   .dpcols{grid-template-columns:repeat(3,38px);padding-left:6px}
   .dpdays button{height:36px}
   .dpcol{height:270px}
+  .dpcol::after{height:236px}
   .dpcol button{height:34px}
   .dpfoot .btn{padding:10px 16px}
 }
@@ -841,7 +845,7 @@ function render(){
   if(FX.shot){const ph=$("#phone");if(ph)ph.classList.add("shutter");}
   FX={};
   wirePad();wireHold();decorate();tug();save();
-  document.querySelectorAll(".dpcol").forEach(c=>{const b=c.querySelector(".on")||c.querySelector("button:not(:disabled)");if(b)c.scrollTop=Math.max(0,b.offsetTop-c.offsetTop-4);});
+  document.querySelectorAll(".dpcol").forEach(c=>{const b=c.querySelector(".on")||c.querySelector("button:not(:disabled)");if(b)c.scrollTop=b.offsetTop-c.firstElementChild.offsetTop;});
   if(S.dp)S.dp.anim=0;
 }
 function renderGuide(){
@@ -953,7 +957,7 @@ function vOrder(d){
   else if(pu<t-MIN)e.pickupBy="'Pick up by' can't be in the past.";
   if(!de)e.deliverBy="Choose a delivery time.";
   else if(de<t-MIN)e.deliverBy="'Deliver by' can't be in the past.";
-  else if(pu&&de<=pu)e.deliverBy="'Deliver by' must be after 'Pick up by'.";
+  else if(pu&&de<pu+GAP*MIN)e.deliverBy="'Deliver by' must be at least "+GAPL+" after 'Pick up by'.";
   if(!d.technician.trim())e.technician="Who should the driver hand the parts to?";
   if(String(d.phone).length<8)e.phone="Enter a Malaysian mobile number, without the leading 0.";
   const items=d.items.filter(i=>i.sku);
@@ -985,7 +989,8 @@ function patchErrs(){
 }
 const minTime=()=>toInput(Math.floor(now()/MIN)*MIN);
 /* Earliest allowed values. The picker greys out anything earlier. */
-const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+15*MIN):"";return p>m?p:m;};
+const GAP=60,GAPL="1 hour";/* the least time from pickup to delivery */
+const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+GAP*MIN):"";return p>m?p:m;};
 /* Date and time picker: a calendar and a time list, set only when the user presses Select. */
 const dpMin=k=>k==="pickupBy"?minTime():minDeliver(S.draft);
 const CAL_IC='<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.6"/><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6"/></svg>';
@@ -1027,11 +1032,16 @@ function dpPanel(dp){
     '<div class="dpwk"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="dpdays">'+cal+"</div>"+
     '<div class="dplinks"><button type="button" data-dpclear>Clear</button><button type="button" data-dptoday>Today</button></div></div>'+
     '<div class="dpcols">'+col("h",hrs,v=>pad2(v))+col("mi",mins,v=>pad2(v))+col("ap",["AM","PM"],v=>v)+"</div></div>"+
-    '<div class="dpfoot"><button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dpReady(dp)?"":" disabled")+">Select</button></div></div>";
+    '<div class="dpfoot">'+dpNote(dp)+'<button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dpReady(dp)?"":" disabled")+">Select</button></div></div>";
+}
+function dpNote(dp){
+  const pu=S.draft.pickupBy;
+  if(dp.k!=="deliverBy"||!pu||dp.day!==pu.slice(0,10))return '<span class="dpnote"></span>';
+  return '<span class="dpnote"><b>Same day as pickup.</b> At least '+GAPL+' after '+esc(fmtNat(pu).slice(12))+", so from "+esc(fmtNat(minDeliver(S.draft)).slice(12))+".</span>";
 }
 function dpOpen(k){
-  /* An empty field opens on the earliest time allowed: now for Pick up by, 15 minutes after pickup for Deliver by. */
-  const v=S.draft[k],base=v||dpMin(k),dt=new Date(fromInput(base)),H=dt.getHours();
+  /* An empty field opens on the earliest time allowed: now for Pick up by, 1 hour after pickup for Deliver by. */
+  const v=S.draft[k],mn=dpMin(k),base=v&&v>=mn?v:mn,dt=new Date(fromInput(base)),H=dt.getHours();
   S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:base.slice(0,10),h:H%12||12,mi:dt.getMinutes(),ap:H<12?"AM":"PM",anim:1};render();
 }
 function dpSelect(){
