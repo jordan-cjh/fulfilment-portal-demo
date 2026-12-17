@@ -983,7 +983,7 @@ function patchErrs(){
   if(fe){fe.hidden=!(d.tried&&n);fe.textContent="Fix the highlighted field"+(n>1?"s":"")+" to submit.";}
   save();
 }
-const minTime=()=>toInput(Math.ceil(now()/(5*MIN))*5*MIN);
+const minTime=()=>toInput(Math.floor(now()/MIN)*MIN);
 /* Earliest allowed values. The picker greys out anything earlier. */
 const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+15*MIN):"";return p>m?p:m;};
 /* Date and time picker: a calendar and a time list, set only when the user presses Select. */
@@ -1030,8 +1030,9 @@ function dpPanel(dp){
     '<div class="dpfoot"><button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dpReady(dp)?"":" disabled")+">Select</button></div></div>";
 }
 function dpOpen(k){
-  const v=S.draft[k],dt=new Date(fromInput(v||dpMin(k))),H=dt.getHours();
-  S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:v?v.slice(0,10):null,h:v?(H%12||12):null,mi:v?dt.getMinutes():null,ap:v?(H<12?"AM":"PM"):null,anim:1};render();
+  /* An empty field opens on the earliest time allowed: now for Pick up by, 15 minutes after pickup for Deliver by. */
+  const v=S.draft[k],base=v||dpMin(k),dt=new Date(fromInput(base)),H=dt.getHours();
+  S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:base.slice(0,10),h:H%12||12,mi:dt.getMinutes(),ap:H<12?"AM":"PM",anim:1};render();
 }
 function dpSelect(){
   const dp=S.dp,dr=S.draft;if(!dp||!dpReady(dp))return;
