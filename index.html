@@ -949,7 +949,10 @@ function wirePad(){
 }
 
 /* ---------- Events (delegated) ---------- */
+/* A design note closes on any click outside it, or on Esc. */
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#notepanel").hidden=true;});
 document.addEventListener("click",e=>{
+  const np=$("#notepanel");if(!np.hidden&&!np.contains(e.target))np.hidden=true;
   const t=e.target.closest("button,.row[data-order]");if(!t||t.classList.contains("pin"))return;
   const d=t.dataset,has=k=>k in d;
   if(t.id==="guideNext"){gotoStep(+d.to);return;}
