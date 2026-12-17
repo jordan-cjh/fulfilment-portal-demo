@@ -819,13 +819,55 @@ function clientOrders(){
 function newDraft(){
   const t=Math.ceil(now()/(5*MIN))*5*MIN;
   return {pickup:"",deliver:"",pickupBy:"",deliverBy:"",priority:"",
-    technician:"Aisyah Rahman",phone:"123456789",notes:"",items:[{sku:"",qty:1}],errs:{}};
+    technician:"Aisyah Rahman",phone:"123456789",notes:"",items:[{sku:"",qty:1}],errs:{},touched:{},tried:false};
 }
 function fld(key,label,ctl,opt){
   opt=opt||{};const e=S.draft.errs[key];
-  return '<div class="field'+(e?" bad":"")+'"'+(opt.why?' data-why="'+opt.why+'"':"")+'><label for="f-'+key+'">'+label+(opt.req?' <span class="req">*</span>':"")+"</label>"+ctl+
-    (e?'<span class="ferr">'+esc(e)+"</span>":opt.hint?'<span class="fhint">'+opt.hint+"</span>":"")+"</div>";
+  return '<div class="field'+(e?" bad":"")+'" data-k="'+key+'" data-hint="'+esc(opt.hint||"")+'"'+(opt.why?' data-why="'+opt.why+'"':"")+'><label for="f-'+key+'">'+label+(opt.req?' <span class="req">*</span>':"")+"</label>"+ctl+
+    '<span class="fmsg '+(e?"ferr":"fhint")+'" aria-live="polite">'+esc(e||opt.hint||"")+"</span></div>";
 }
+/* One set of rules, used live as each field is filled in and again on submit. */
+function vOrder(d){
+  const e={},t=now(),pu=fromInput(d.pickupBy),de=fromInput(d.deliverBy);
+  if(!d.pickup)e.pickup="Choose the warehouse to collect from.";
+  if(!d.deliver)e.deliver="Choose the job site to deliver to.";
+  if(!d.priority)e.priority="Choose Normal or Urgent.";
+  if(!pu)e.pickupBy="Choose a pickup time.";
+  else if(pu<t-MIN)e.pickupBy="'Pick up by' can't be in the past.";
+  if(!de)e.deliverBy="Choose a delivery time.";
+  else if(de<t-MIN)e.deliverBy="'Deliver by' can't be in the past.";
+  else if(pu&&de<=pu)e.deliverBy="'Deliver by' must be after 'Pick up by'.";
+  if(!d.technician.trim())e.technician="Who should the driver hand the parts to?";
+  if(String(d.phone).length<8)e.phone="Enter a Malaysian mobile number, without the leading 0.";
+  const items=d.items.filter(i=>i.sku);
+  if(!items.length)e.items="Choose at least one part.";
+  else{
+    const dup=items.find((it,x)=>items.findIndex(o=>o.sku===it.sku)!==x);
+    if(dup)e.items=PARTS.find(p=>p[0]===dup.sku)[1]+" is listed twice. Keep one line and set the quantity there.";
+  }
+  return e;
+}
+/* Show errors only for fields the user has already filled in (or all of them after a submit). */
+function liveCheck(){
+  const d=S.draft;if(!d)return;d.touched=d.touched||{};
+  const all=vOrder(d),e={};
+  Object.keys(all).forEach(k=>{if(d.tried||d.touched[k])e[k]=all[k];});
+  d.errs=e;
+}
+/* Update messages in place, so the cursor stays where the user put it. */
+function patchErrs(){
+  const d=S.draft;if(!d)return;
+  document.querySelectorAll("#main .field[data-k]").forEach(w=>{
+    const e=d.errs[w.dataset.k],m=w.querySelector(".fmsg");
+    w.classList.toggle("bad",!!e);
+    if(m){m.className="fmsg "+(e?"ferr":"fhint");m.textContent=e||w.dataset.hint||"";}
+  });
+  const db=$("#f-deliverBy");if(db)db.min=d.pickupBy||minTime();
+  const n=Object.keys(d.errs).length,fe=$("#formerr");
+  if(fe){fe.hidden=!(d.tried&&n);fe.textContent="Fix the highlighted field"+(n>1?"s":"")+" to submit.";}
+  save();
+}
+const minTime=()=>toInput(Math.ceil(now()/(5*MIN))*5*MIN);
 function newForm(){
   if(!S.draft)S.draft=newDraft();
   const d=S.draft,sel=(k,list,ph)=>'<select id="f-'+k+'" data-f="'+k+'"><option value="">'+ph+"</option>"+list.map(x=>"<option"+(x===d[k]?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
@@ -836,8 +878,8 @@ function newForm(){
    '<div class="g2">'+fld("pickup","Collect from",sel("pickup",DEPOTS,"Select a warehouse…"),{req:1})+fld("deliver","Deliver to",sel("deliver",SITES,"Select a job site…"),{req:1})+"</div>"+
    '<div class="sechead" data-why="deadlines"><b>Deadlines</b><span>Kuala Lumpur time. Both are tracked; delivery is measured from collection.</span></div>'+
    '<div class="g3">'+
-     fld("pickupBy","Pick up by",'<input type="datetime-local" id="f-pickupBy" data-f="pickupBy" value="'+esc(d.pickupBy)+'">',{req:1,hint:"Collected from the warehouse by"})+
-     fld("deliverBy","Deliver by",'<input type="datetime-local" id="f-deliverBy" data-f="deliverBy" value="'+esc(d.deliverBy)+'">',{req:1,hint:"On site with the technician by"})+
+     fld("pickupBy","Pick up by",'<input type="datetime-local" id="f-pickupBy" data-f="pickupBy" min="'+minTime()+'" value="'+esc(d.pickupBy)+'">',{req:1,hint:"Collected from the warehouse by"})+
+     fld("deliverBy","Deliver by",'<input type="datetime-local" id="f-deliverBy" data-f="deliverBy" min="'+esc(d.pickupBy||minTime())+'" value="'+esc(d.deliverBy)+'">',{req:1,hint:"On site with the technician by"})+
      '<div class="field'+(d.errs.priority?" bad":"")+'" data-why="pri"><span class="flabel">Priority <span class="req">*</span></span><div class="seg'+(d.errs.priority?" bad":"")+'"><button type="button" data-pri="NORMAL" aria-pressed="'+(d.priority==="NORMAL")+'">Normal</button><button type="button" data-pri="URGENT" aria-pressed="'+(d.priority==="URGENT")+'">Urgent</button></div>'+
        (d.errs.priority?'<span class="ferr">'+esc(d.errs.priority)+"</span>":'<span class="fhint">'+(d.priority==="URGENT"?"Jumps the queue. Use for a stopped lift.":d.priority==="NORMAL"?"Worked to your deadlines.":"Choose one.")+"</span>")+"</div>"+
    "</div>"+
@@ -858,7 +900,7 @@ function newForm(){
      (d.items.length>1?'<button class="btn sm ghost" data-rmline="'+x+'" aria-label="Remove line">✕</button>':"")+"</div>").join("")+
      (d.errs.items?'<span class="ferr">'+esc(d.errs.items)+"</span>":"")+
    '</div>'+(d.items.length<PARTS.length?'<button class="btn sm" id="addLine">+ Add a part</button>':"")+
-   (errs?'<div class="formerr" style="margin-top:14px">Fix the highlighted field'+(errs>1?"s":"")+" to submit.</div>":"")+
+   '<div class="formerr" id="formerr" style="margin-top:14px"'+(d.tried&&errs?"":" hidden")+'>Fix the highlighted field'+(errs>1?"s":"")+" to submit.</div>"+
    '<div style="display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:14px"><button class="btn primary" id="go">Submit order</button><span class="muted" style="font-size:.84rem">It goes straight to the control tower board.</span></div>'+
    "</div></div>";
 }
@@ -866,20 +908,7 @@ function submitOrder(){
   const d=S.draft,e={},t=now();
   const pu=fromInput(d.pickupBy),de=fromInput(d.deliverBy);
   const items=d.items.filter(i=>i.sku).map(i=>({sku:i.sku,desc:PARTS.find(p=>p[0]===i.sku)[1],qty:Math.max(1,+i.qty||1),picked:null,delivered:null,shortReason:null}));
-  if(!d.pickup)e.pickup="Choose the warehouse to collect from.";
-  if(!d.deliver)e.deliver="Choose the job site to deliver to.";
-  if(!d.priority)e.priority="Choose Normal or Urgent.";
-  if(!pu)e.pickupBy="Choose a pickup time.";
-  else if(pu<t-MIN)e.pickupBy="'Pick up by' can't be in the past.";
-  if(!de)e.deliverBy="Choose a delivery time.";
-  else if(pu&&de<=pu)e.deliverBy="'Deliver by' must be after 'Pick up by'.";
-  if(!d.technician.trim())e.technician="Who should the driver hand the parts to?";
-  if(String(d.phone).length<8)e.phone="Enter a Malaysian mobile number, without the leading 0.";
-  if(!items.length)e.items="Choose at least one part.";
-  else{
-    const dup=items.find((it,x)=>items.findIndex(o=>o.sku===it.sku)!==x);
-    if(dup)e.items=dup.desc+" is listed twice. Keep one line and set the quantity there.";
-  }
+  d.tried=true;Object.assign(e,vOrder(d));
   d.errs=e;
   if(Object.keys(e).length){render();return;}
   busy($("#go"),"Placing order…",()=>{S.draft=null;createOrder({pickup:d.pickup,deliver:d.deliver,priority:d.priority,technician:d.technician.trim(),phone:d.phone,notes:d.notes.trim(),pickupBy:pu,deliverBy:de,items:items});});
@@ -1163,9 +1192,9 @@ document.addEventListener("click",e=>{
   if(d.dtab){S.dtab=d.dtab;S.dview=null;render();return;}
   if(has("dview")){S.dview=d.dview?+d.dview:null;render();return;}
   if(d.dopen){S.dtab="job";S.dview=null;S.djob=+d.dopen;render();return;}
-  if(d.pri){S.draft.priority=d.pri;delete S.draft.errs.priority;render();return;}
+  if(d.pri){S.draft.priority=d.pri;(S.draft.touched=S.draft.touched||{}).priority=1;liveCheck();render();return;}
   if(t.id==="addLine"){S.draft.items.push({sku:"",qty:1});render();return;}
-  if(has("rmline")){S.draft.items.splice(+d.rmline,1);render();return;}
+  if(has("rmline")){S.draft.items.splice(+d.rmline,1);liveCheck();render();return;}
   if(t.id==="go"){submitOrder();return;}
   if(t.id==="sc"){const p=$("#sp");if(p)p.getContext("2d").clearRect(0,0,p.width,p.height);if(S.dd){S.dd.sig=null;render();}return;}
 });
@@ -1178,19 +1207,22 @@ document.addEventListener("input",e=>{
   if(d.f&&S.draft){
     let v=t.value;
     if(d.f==="phone"){v=v.replace(/\D/g,"").replace(/^0+/,"").slice(0,11);if(t.value!==v)t.value=v;}
-    S.draft[d.f]=v;save();
+    S.draft[d.f]=v;
+    if(S.draft.errs[d.f]){liveCheck();patchErrs();}else save();
   }
   if(d.qty!=null&&S.draft){S.draft.items[+d.qty].qty=Math.max(1,parseInt(t.value,10)||1);save();}
   if(t.id==="sn"&&S.dd){S.dd.signer=t.value;save();}
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
-  if((d.f==="pickup"||d.f==="deliver")&&S.draft){S.draft[d.f]=t.value;delete S.draft.errs[d.f];render();return;}
-  seeTimes(t);
-  if(d.part!=null&&S.draft){S.draft.items[+d.part].sku=t.value;delete S.draft.errs.items;render();}
+  if(d.f&&S.draft){
+    const dr=S.draft;dr.touched=dr.touched||{};dr[d.f]=t.value;dr.touched[d.f]=1;
+    if(d.f==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
+    liveCheck();patchErrs();renderGuide();return;
+  }
+  if(d.part!=null&&S.draft){S.draft.items[+d.part].sku=t.value;(S.draft.touched=S.draft.touched||{}).items=1;liveCheck();render();}
   if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;if(S.dd.err){S.dd.err=null;render();}else{renderGuide();save();}}
   if(t.id==="dreason"&&S.dd){S.dd.dreason=t.value;if(S.dd.err){S.dd.err=null;render();}else save();}
-  if(d.f&&S.draft&&S.draft.errs[d.f]){delete S.draft.errs[d.f];render();}
 });
 
 if(!load())fresh();
