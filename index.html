@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Client Fulfilment Portal — Jordan Chang</title>
-<meta name="description" content="Client Fulfilment Portal: an order-to-delivery portal for same-day spare parts, designed and built by Jordan Chang. Try the full flow in your browser.">
+<meta name="description" content="Client Fulfilment Portal: an order-to-delivery portal for same-day spare parts. Designed by Jordan Chang and built with AI (Claude Code). Try the full flow in your browser.">
 <meta property="og:title" content="Client Fulfilment Portal — Jordan Chang">
-<meta property="og:description" content="An order-to-delivery portal for same-day spare parts. Designed and built by Jordan Chang. Try the full flow in about two minutes.">
+<meta property="og:description" content="An order-to-delivery portal for same-day spare parts. Designed by Jordan Chang, built with AI. Try the full flow in about two minutes.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -50,6 +50,10 @@ a{color:var(--accent)}
 .hero h1 em{font-style:normal;color:var(--brand)}
 .hero .sub{font-size:1.12rem;color:var(--ink-2);max-width:64rem;text-wrap:pretty}
 .hero .sub strong{color:var(--ink);font-weight:600}
+.tag.ai{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.hero .made{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 14px;max-width:64rem;border-radius:10px;background:var(--surface-2);border:1px solid var(--rule-2);font-size:.95rem;color:var(--ink-2)}
+.hero .made b{color:var(--ink)}
+.hero .made .mk{color:var(--accent);font-size:1.05rem;line-height:1.45}
 .hero .try{margin-top:10px;font-size:.95rem;color:var(--ink)}
 .hero .try b{color:var(--brand)}
 
@@ -67,11 +71,21 @@ a{color:var(--accent)}
 .steps .d{display:block;font-size:.78rem;color:var(--ink-3);line-height:1.25;margin-top:2px}
 @media(max-width:800px){.steps{flex-wrap:wrap}.steps button{flex:1 1 30%;border-bottom:1px solid var(--rule)}}
 @media(max-width:460px){.steps button{flex:1 1 45%}.steps .d{display:none}}
-.guide{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent)}
-.guide.done{background:var(--ok-soft);border-color:var(--ok)}
-.guide p{font-size:.95rem;color:var(--ink);flex:1 1 18rem;min-width:0}
-.guide p b{color:var(--accent)}
-.guide.done p b{color:var(--ok)}
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent)}
+.gtext{flex:1 1 26rem;min-width:0;display:grid;gap:8px;font-size:.95rem;color:var(--ink);line-height:1.45}
+.gprev{color:var(--ok);font-weight:600;font-size:.88rem}
+.gprev.warn{color:var(--warn)}
+.gwho .eyebrow{display:block;color:var(--accent);margin-bottom:2px}
+.gtodo{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;counter-reset:g}
+.gtodo li{counter-increment:g;display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border-radius:99px;background:var(--surface);border:1px solid var(--rule-2);color:var(--ink-2);font-size:.86rem;line-height:1.3}
+.gtodo li::before{content:counter(g);flex:0 0 auto;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--surface-3);color:var(--ink-3);font-family:var(--mono);font-size:.68rem}
+.gtodo li.now{border-color:var(--accent);color:var(--ink);font-weight:600}
+.gtodo li.now::before{background:var(--accent);color:#fff}
+.gtodo li.ok{color:var(--ink-3)}
+.gtodo li.ok::before{content:"\2713";background:var(--ok);color:#fff}
+.gtip{font-size:.85rem;color:var(--ink-2)}
+.gtip b{color:var(--ink);font-weight:600}
+.steps button.done:disabled{opacity:1;cursor:default}
 
 .appwrap{padding-block:22px 40px}
 .app{border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-3);border:1px solid var(--rule-2);scroll-margin-top:12px}
@@ -305,15 +319,16 @@ footer b{color:var(--ink-2);font-weight:600}
 <header class="hero">
   <div class="wrap">
     <div class="tagrow">
-      <span class="tag hi">Product demo</span><span class="tag">Designed &amp; built by Jordan Chang</span>
+      <span class="tag hi">Product demo</span><span class="tag">Designed &amp; built by Jordan Chang</span><span class="tag ai">&#10022; Built with AI</span>
     </div>
     <h1>Client Fulfilment Portal</h1>
     <p class="sub"><strong>An order-to-delivery portal for same-day spare parts.</strong><br>A technician orders a part, the control tower assigns a driver, and the driver delivers it with photo and signature proof.<br>Both sides share one live record.</p>
+    <p class="made"><span class="mk">&#10022;</span><span><b>Built with AI.</b> I designed this product and built it end to end with Claude Code, from the first idea to the working app below.</span></p>
     <p class="try">Try it below: <b>5 steps, about 2 minutes.</b> You play every role.</p>
     <div class="steps" id="steps"></div>
     <div class="guide" id="guide">
-      <p id="guideText"></p>
-      <button class="btn primary" id="guideNext" hidden>Next step &rarr;</button>
+      <div class="gtext" id="guideText"></div>
+      <button class="btn primary" id="guideNext" hidden>Show me &rarr;</button>
       <button class="btn ghost" id="guideReset">Reset demo</button>
     </div>
   </div>
@@ -339,7 +354,7 @@ footer b{color:var(--ink-2);font-weight:600}
 
 <footer>
   <div class="wrap">
-    <p><b>Client Fulfilment Portal</b> · Designed and built by Jordan Chang.</p>
+    <p><b>Client Fulfilment Portal</b> · Designed by Jordan Chang and built with AI (Claude Code).</p>
   </div>
 </footer>
 
@@ -487,30 +502,48 @@ function cp(o,k,p){
 }
 
 /* ---------- Guided flow. Every step follows the order you placed. ---------- */
+/* The step always equals where the order really is, so the guide never lags
+   behind the app. Each step is a short checklist that ticks itself as you go. */
+const dd0=()=>(S.dd&&S.dd.oid===S.focus)?S.dd:null;
+const st0=()=>{const o=focusOrder();return o?o.status:null;};
 const STEPS=[
-  {l:"Order",d:"Technician",role:"tech",tab:"new",
-   g:"You're a field technician who needs a part on site today. <b>Pick a part, check the two deadlines, then submit.</b>",
-   done:"Order placed. It's on the control tower board now, waiting for a driver."},
-  {l:"Assign",d:"Control tower",role:"tower",tab:"board",open:true,
-   g:"Your order just landed on the control tower board. <b>Offer it to Arun.</b> Each driver shows how many jobs they already have.",
-   done:"Offered to Arun. The job is on his phone now."},
-  {l:"Collect",d:"Driver app",role:"driver",tab:"jobs",
-   g:"This is Arun's phone. <b>Accept the job, take the pickup photo, check the parts, then confirm collection.</b> Try lowering a count to see what happens.",
+  {l:"Order",d:"Technician",role:"tech",tab:"new",go:"Open the order form",
+   who:"You're the field technician. You need a part on site today.",
+   todo:[["Pick a part and a quantity"],["Check the Pick up by and Deliver by times"],["Submit the order"]],
+   tip:"Submit with a field missing to see the form checks.",
+   done:"Order placed. It's on the control tower board."},
+  {l:"Assign",d:"Control tower",role:"tower",tab:"board",open:true,go:"Open the control tower",
+   who:"You're the control tower. Your order is on the board.",
+   todo:[["Open the order",()=>S.role==="tower"&&S.open===S.focus],["Offer it to Arun"]],
+   tip:"Each driver shows how many jobs they already have.",
+   done:"Offered to Arun. The job is on his phone."},
+  {l:"Collect",d:"Driver app",role:"driver",tab:"jobs",go:"Open Arun's phone",
+   who:"You're Arun, the driver, at the warehouse.",
+   todo:[["Accept the job",()=>st0()==="ACCEPTED"],["Take the pickup photo",()=>st0()==="ACCEPTED"&&dd0()&&!!dd0().photo],["Check the parts count"],["Confirm collection"]],
+   tip:"Lower a count. The app asks the driver what happened.",
    done:"Parts collected and on the van."},
-  {l:"Deliver",d:"Driver app",role:"driver",tab:"jobs",
-   g:"Arun is at the site. <b>Take the delivery photo, get a signature, confirm delivery, then close the job.</b>",
+  {l:"Deliver",d:"Driver app",role:"driver",tab:"jobs",go:"Open Arun's phone",
+   who:"Arun has arrived at the site.",
+   todo:[["Take the delivery photo",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().photo)],["Get a signature",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().sig)],["Confirm delivery",()=>st0()==="DELIVERED"],["Close the job"]],
+   tip:"Confirm before signing to see what the driver is told.",
    done:"Delivered, signed for and closed."},
-  {l:"Record",d:"Both sides",role:"admin",tab:"overview",open:true,
-   g:"Done. This is the finished record: who did what and when, with proof. <b>Switch roles above</b> to compare how the client and the logistics side read the same order.",
+  {l:"Record",d:"Both sides",role:"admin",tab:"overview",open:true,go:"Open the finished record",
+   who:"Done. This is the finished record, with proof at every step.",
+   todo:[["Read the timeline, photos and signature"],["Switch roles above to compare the client and logistics views"]],
+   tip:"Turn on Design notes in the app bar to see why each screen works the way it does.",
    done:null}
 ];
 function progress(){
   const o=focusOrder();if(!o)return 0;
   return {PENDING:1,OFFERED:2,ACCEPTED:2,PICKED_UP:3,DELIVERED:3,COMPLETED:4}[o.status];
 }
-function gotoStep(i){
-  i=Math.max(0,Math.min(STEPS.length-1,i));
-  const st=STEPS[i];
+/* Is the app showing the screen the current step needs? */
+function onStep(){
+  const st=STEPS[S.step];
+  return S.role===st.role&&(S.step!==1||S.open===S.focus||S.open==null)&&(S.step!==0||S.tab==="new"&&!S.open);
+}
+function gotoStep(){
+  const i=progress(),st=STEPS[i];
   S.step=i;S.role=st.role;S.tab=st.tab;S.open=(st.open&&S.focus)?S.focus:null;S.flash=null;
   if(st.role==="driver"&&S.focus)S.djob=S.focus;
   render();scrollApp();
@@ -577,29 +610,34 @@ function render(){
   wirePad();decorate();tug();save();
 }
 function renderGuide(){
-  const p=progress(),st=STEPS[S.step],g=$("#guide"),nx=$("#guideNext");
+  const p=progress(),st=STEPS[p],nx=$("#guideNext"),o=focusOrder();
+  S.step=p;
   $("#steps").innerHTML=STEPS.map((s,i)=>{
-    const done=i<p||(i===4&&p===4);
-    return '<button data-step="'+i+'" aria-current="'+(i===S.step)+'" class="'+(done&&i!==S.step?"done":"")+'"'+(i>p?" disabled":"")+'><span class="n">'+(done&&i!==S.step?"✓":i+1)+'</span><span class="l">'+esc(s.l)+'</span><span class="d">'+esc(s.d)+"</span></button>";
+    const done=i<p||(i===4&&p===4),cur=i===p;
+    return '<button data-step="'+i+'" aria-current="'+cur+'" class="'+(done&&!cur?"done":"")+'"'+(cur?"":" disabled")+'><span class="n">'+(done&&!cur?"✓":i+1)+'</span><span class="l">'+esc(s.l)+'</span><span class="d">'+esc(s.d)+"</span></button>";
   }).join("");
-  let txt,next=null;
-  if(S.step<p){txt="✓ "+st.done+" <b>Press Next step to carry on.</b>";next={l:"Next step →",to:S.step+1};}
-  else if(S.step===p){
-    txt=st.g;
-    const there=S.role===st.role&&(!st.open||S.open===S.focus||S.step!==1);
-    if(!there)next={l:"Show me",to:S.step};
-  }else{txt="That step needs the one before it. "+(p===1&&focusOrder()&&focusOrder().events.some(e=>e.t==="DECLINED")?"The driver declined, so the order is back with the control tower.":"");next={l:"← Back to "+STEPS[p].l,to:p};}
-  g.classList.toggle("done",S.step<p);
-  $("#guideText").innerHTML=txt;
-  nx.hidden=!next;
-  if(next){nx.textContent=next.l;nx.dataset.to=next.to;}
+  const declined=p===1&&o&&o.events.length&&o.events[o.events.length-1].t==="DECLINED";
+  const prev=declined?"Arun declined the job. It's back on the board, so offer it again."
+    :p>0?STEPS[p-1].done:null;
+  const firstOpen=st.todo.findIndex(t=>!(t[1]&&t[1]()));
+  $("#guideText").innerHTML=
+    (prev?'<span class="gprev'+(declined?" warn":"")+'">'+(declined?"! ":"✓ ")+esc(prev)+"</span>":"")+
+    '<span class="gwho"><span class="eyebrow">Step '+(p+1)+" of 5 · "+esc(st.l)+"</span>"+esc(st.who)+"</span>"+
+    '<ol class="gtodo">'+st.todo.map((t,i)=>{
+      const ok=t[1]&&t[1]();
+      return '<li class="'+(ok?"ok":i===firstOpen?"now":"")+'">'+esc(t[0])+"</li>";
+    }).join("")+"</ol>"+
+    '<span class="gtip"><b>Try:</b> '+esc(st.tip)+"</span>";
+  const there=onStep();
+  nx.hidden=there;
+  if(!there)nx.textContent=st.go+" →";
 }
 /* Pulse whatever the current step is asking for, on the order you placed. */
 function tug(){
   document.querySelectorAll(".tug").forEach(e=>e.classList.remove("tug"));
-  const st=STEPS[S.step],p=progress();let el=null;
-  if(S.step<p)el=$("#guideNext");
-  else if(S.step===p&&S.role===st.role){
+  const st=STEPS[S.step];let el=null;
+  if(!onStep()){if(S.step!==4)el=$("#guideNext");}
+  else{
     if(S.step===0&&S.tab==="new"&&!S.open)el=$("#go");
     else if(S.step===1)el=S.open===S.focus?$('[data-as$="|DRV-005"]'):$('.row[data-order="'+S.focus+'"]');
     else if(S.step===2||S.step===3)el=$("#main [data-next]");

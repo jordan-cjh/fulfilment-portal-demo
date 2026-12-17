@@ -1,6 +1,6 @@
 # Client Fulfilment Portal
 
-An order-to-delivery portal for same-day spare parts, designed and built by Jordan Chang.
+An order-to-delivery portal for same-day spare parts, designed by Jordan Chang and built with AI.
 
 **Try it:** https://jtodac23.github.io/fulfilment-portal-demo/
 
@@ -24,5 +24,9 @@ Switch on **Design notes** to see the problem behind key screens and the decisio
 
 ## How it is built
 
-One self-contained HTML file with no build step, dependencies or server. State is kept in your
+I designed the product and built it end to end with AI, using Claude Code: the flows, the screens,
+the validation and the driver app. It shows what one person can take from idea to a working product
+with AI as the engineering partner.
+
+Technically, it is one self-contained HTML file with no build step, dependencies or server. State is kept in your
 browser's local storage, and nothing is sent anywhere. All names, sites and data are illustrative.
