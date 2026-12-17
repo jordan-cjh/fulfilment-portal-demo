@@ -486,6 +486,58 @@ body.notes [data-why]{outline:1.5px dashed var(--accent);outline-offset:3px;bord
 footer .wrap{padding-block:26px 44px}
 footer p{font-size:.88rem;color:var(--ink-3)}
 footer b{color:var(--ink-2);font-weight:600}
+
+/* ---------- Phones and small tablets. Everything below only applies under these widths, so desktop is unchanged. ---------- */
+@media(max-width:899px){
+  .detail{grid-template-columns:minmax(0,1fr)}
+  .tl .e{grid-template-columns:56px 22px minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .wrap{padding-inline:12px}
+  .main{padding:14px 12px}
+  .detail{gap:10px}
+  .ch{flex-wrap:wrap;row-gap:4px}
+  /* List rows: who or what on the first line, status and action on the second */
+  .row:not(.kv){flex-wrap:wrap;row-gap:6px;position:relative}
+  .row:not(.kv) .stripe{position:absolute;left:0;top:0;bottom:0;margin:0;border-radius:0}
+  .row:not(.kv) .site{flex:1 1 100%;order:3;white-space:normal}
+  .row:not(.kv) .right{flex:1 1 100%;order:4;margin-left:0;white-space:normal;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .row:not(.kv) .right .state{min-width:0}
+  .row .when{display:inline}
+  .row .when:empty{display:none}
+  /* Key and value rows keep side by side and wrap the value */
+  .row.kv{align-items:flex-start;gap:10px}
+  .row.kv .site{max-width:42%}
+  /* Parts table: part on its own line, the three counts labelled underneath */
+  .itemrow.ihead{display:none}
+  .itemrow:has(.qn){flex-wrap:wrap;row-gap:4px;column-gap:7px}
+  .itemrow:has(.qn)>span:nth-child(2){flex:1 1 calc(100% - 30px)!important}
+  .itemrow .qn{flex:0 0 auto;text-align:left;font-size:.8rem;color:var(--ink-2)!important}
+  .itemrow .qn::before{color:var(--ink-3);font-weight:400}
+  .itemrow .qn:nth-last-child(3){margin-left:26px}
+  .itemrow .qn:nth-last-child(3)::before{content:"Ordered "}
+  .itemrow .qn:nth-last-child(2)::before{content:"· Collected "}
+  .itemrow .qn:nth-last-child(1)::before{content:"· Delivered "}
+  /* Timeline */
+  .tl{padding:12px 12px 2px}
+  .tl .e{grid-template-columns:50px 20px minmax(0,1fr);column-gap:8px}
+  .proof{gap:10px}
+  .proof .sg{width:130px}
+  /* Step bar: one row of five */
+  .steps{flex-wrap:nowrap;margin-top:18px}
+  .steps button{flex:1 1 0;padding:9px 2px 10px;text-align:center;border-bottom:0}
+  .steps .n{display:flex;margin:0 auto 4px}
+  .steps .l{font-size:.76rem}
+  .steps .d{display:none}
+  /* Sticky role bar and tabs: tighter, so more of the screen is the app */
+  .roleswitch{padding:8px 10px;gap:6px}
+  .rgroup .org{padding:0 9px;font-size:.78rem}
+  .rgroup button{padding:6px 10px;font-size:.84rem}
+  .tabstrip{padding:0 6px}
+  .tabstrip button{padding:9px 10px}
+  /* Order header: status pills under the title, on the left */
+  .hd .act{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -1280,7 +1332,7 @@ function confirmStep(o){
 }
 
 /* ---------- Order detail ---------- */
-function r2(k,v){return '<div class="row"><span class="site" style="font-weight:400;color:var(--ink-2);flex:0 0 auto">'+esc(k)+'</span><span class="right" style="white-space:normal;text-align:right"><span class="state" style="color:var(--ink);font-weight:500">'+esc(v)+"</span></span></div>";}
+function r2(k,v){return '<div class="row kv"><span class="site" style="font-weight:400;color:var(--ink-2);flex:0 0 auto">'+esc(k)+'</span><span class="right" style="white-space:normal;text-align:right"><span class="state" style="color:var(--ink);font-weight:500">'+esc(v)+"</span></span></div>";}
 function lineState(i){
   if(i.delivered!=null)return i.delivered>=i.qty?{c:"ok",l:"Delivered",col:"var(--ok)"}:{c:"short",l:(i.qty-i.delivered)+" missing",col:"var(--warn)"};
   if(i.picked!=null)return i.picked>=i.qty?{c:"part",l:"Collected",col:"var(--accent)"}:{c:"short",l:(i.qty-i.picked)+" missing",col:"var(--warn)"};
