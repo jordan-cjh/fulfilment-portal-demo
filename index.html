@@ -555,7 +555,6 @@ const NOTES={
   pri:{h:"Urgent takes a deliberate click",p:"Priority was a dropdown, so Urgent got picked by accident and the urgent queue filled up with routine orders.",d:"Both options sit on screen and Normal is the default. Urgent jumps the queue, so choosing it has to be on purpose."},
   deadlines:{h:"Two deadlines, not one window",p:"A single “deliver within” window could not tell a late pickup from a slow drive, so nobody knew which side caused a miss.",d:"Pick up by and Deliver by are tracked separately, using the same words on every screen, so a late order shows where the time went."},
   board:{h:"Each row says what to do next",p:"The board showed a raw status, so the controller had to work out which orders needed them.",d:"Every row reads as stage, then action (“No driver yet → Assign one”), with the time left on that stage."},
-  manual:{h:"Assignment is manual, on purpose",p:"The real dispatch rules lived in the controllers' heads. An auto-assign rule guessed in week one would have been wrong for months.",d:"The controller picks the driver and can see who is free and how loaded they are, so the choice is quick and still theirs."},
   count:{h:"A missing part needs a reason",p:"Drivers changed quantities without saying why, so a missing part could never be followed up.",d:"Any count that differs from the order asks for a reason before the step can be confirmed, and more cannot be delivered than was collected."},
   sign:{h:"No proof, no delivery",p:"Jobs were marked delivered with nothing to show for it, so disputes came down to memory. The app also refused bad input silently.",d:"A photo and a signature are required, and the app says exactly what is missing instead of just not moving on."},
   redact:{h:"Each side sees what it needs",p:"The client's log showed every driver name and code. That is the logistics side's roster, not the client's delivery.",d:"The client sees “Logistics team” and the outcome. The control tower sees every person and the stage-by-stage timing."},
@@ -784,7 +783,7 @@ function activity(redact){
 function board(){
   const open=DB.orders.filter(o=>!closed(o)),done=DB.orders.filter(closed);
   const cnt=f=>open.filter(f).length;
-  return '<div class="hd"><div><h3>Control tower</h3><span class="sub">Live board. Assignment is manual: open an order to offer it to a driver.</span></div></div>'+
+  return '<div class="hd"><div><h3>Control tower</h3><span class="sub">Live board. Open an order to offer it to a driver.</span></div></div>'+
    '<div class="stats"><dl class="stat'+(cnt(o=>o.status==="PENDING")?" bad":"")+'"><dt>Unassigned</dt><dd>'+cnt(o=>o.status==="PENDING")+'</dd><div class="fine">need a driver</div></dl>'+
    '<dl class="stat"><dt>Awaiting reply</dt><dd>'+cnt(o=>o.status==="OFFERED")+'</dd><div class="fine">offered, not accepted</div></dl>'+
    '<dl class="stat"><dt>On the road</dt><dd>'+cnt(o=>o.status==="ACCEPTED"||o.status==="PICKED_UP")+'</dd><div class="fine">collecting or delivering</div></dl>'+
@@ -888,7 +887,7 @@ function orderView(o){
     '<span class="pill '+(closed(o)?"ok":"n")+'">'+esc(STATUS_LABEL[o.status])+"</span></div></div>";
   h+='<div class="detail">';
   if(S.role==="tower"&&o.status==="PENDING"){
-    h+='<div class="card wide" data-why="manual"><div class="ch">Offer it to a driver<span class="r">who is free, and how loaded</span></div><div style="padding:10px 14px;display:grid;gap:8px">'+
+    h+='<div class="card wide"><div class="ch">Offer it to a driver<span class="r">who is free, and how loaded</span></div><div style="padding:10px 14px;display:grid;gap:8px">'+
       DRIVERS.map(dr=>{
         const ld=DB.orders.filter(x=>x.driver&&x.driver.code===dr.code&&!closed(x)).length;
         return '<div class="row" style="border:1px solid var(--rule);border-radius:8px'+(dr.away?";opacity:.6":"")+'"><span class="site">'+esc(dr.name)+'<br><span class="mono" style="font-size:.73rem;color:var(--ink-3);font-weight:400">'+esc(dr.code)+" · "+esc(dr.v)+'</span></span><span class="right">'+
