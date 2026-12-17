@@ -998,13 +998,13 @@ function dtField(k){
 /* The same picker as the browser's (calendar, then hour, minute and AM/PM), with Cancel and Select added.
    Nothing is chosen until the user picks it, and anything before the earliest allowed time is greyed out. */
 const dpAt=(day,h,mi,ap)=>day+"T"+pad2(h%12+(ap==="PM"?12:0))+":"+pad2(mi);
+/* Until a date is picked, times are checked against the earliest allowed date, so the lists open at the current time. */
 function dpCan(dp,part,val){
-  if(!dp.day)return true;
+  const day=dp.day||dpMin(dp.k).slice(0,10);
   const h=part==="h"?val:(dp.h!=null?dp.h:11),mi=part==="mi"?val:(dp.mi!=null?dp.mi:59),ap=part==="ap"?val:(dp.ap||"PM");
-  return dpAt(dp.day,h,mi,ap)>=dpMin(dp.k);
+  return dpAt(day,h,mi,ap)>=dpMin(dp.k);
 }
 function dpTidy(dp){
-  if(!dp.day)return;
   if(dp.ap&&!dpCan(dp,"ap",dp.ap))dp.ap=null;
   if(dp.h!=null&&!dpCan(dp,"h",dp.h))dp.h=null;
   if(dp.mi!=null&&!dpCan(dp,"mi",dp.mi))dp.mi=null;
@@ -1017,8 +1017,9 @@ function dpPanel(dp){
   let cal="";for(let i=0;i<off;i++)cal+="<span></span>";
   for(let i=1;i<=n;i++){const x=ym+"-"+pad2(i);
     cal+='<button type="button" data-dpday="'+x+'"'+(x>=minD?"":" disabled")+' class="'+(x===dp.day?"on":"")+(x===today?" today":"")+'">'+i+"</button>";}
-  const col=(part,vals,lab)=>'<div class="dpcol" data-col="'+part+'">'+vals.map(v=>{const ok=dpCan(dp,part,v),on=dp[part]===v;
-    return '<button type="button" data-dp'+part+'="'+v+'"'+(ok?"":" disabled")+(on?' class="on"':"")+">"+lab(v)+"</button>";}).join("")+"</div>";
+  /* Times that would be too early are left out altogether. */
+  const col=(part,vals,lab)=>'<div class="dpcol" data-col="'+part+'">'+vals.filter(v=>dpCan(dp,part,v)).map(v=>
+    '<button type="button" data-dp'+part+'="'+v+'"'+(dp[part]===v?' class="on"':"")+">"+lab(v)+"</button>").join("")+"</div>";
   const hrs=[];for(let h=1;h<=12;h++)hrs.push(h);
   const mins=[];for(let m=0;m<60;m++)mins.push(m);
   return '<div class="dpop'+(dp.anim?" anim":"")+'" role="dialog" aria-label="Choose date and time"><div class="dpmain"><div class="dpcal">'+
