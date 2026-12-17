@@ -405,43 +405,45 @@ canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius
 .dtbtn .ic{width:16px;height:16px;color:var(--ink-2);flex:none}
 .dtbtn:focus-visible,.dtbtn[aria-expanded="true"]{outline:2px solid var(--accent);outline-offset:-1px}
 .field.bad .dtbtn{border-color:var(--bad);background:var(--bad-soft)}
-.dpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(372px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-3);padding:12px}
+.dpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:max-content;max-width:calc(100vw - 40px);background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-3);padding:12px}
 .dpop.anim{animation:dpin .16s ease-out}
+@keyframes dpin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.dpop{animation:none}}
+.dpmain{display:grid;grid-template-columns:1fr auto;gap:10px}
+.dphead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px 4px}
+.dphead b{font-size:.9rem}
+.dphead button{appearance:none;border:0;background:none;width:28px;height:28px;border-radius:6px;font-size:1rem;color:var(--ink-2);cursor:pointer}
+.dphead button:hover:not(:disabled){background:var(--surface-2)}
+.dphead button:disabled{opacity:.3;cursor:default}
+.dpwk,.dpdays{display:grid;grid-template-columns:repeat(7,32px);gap:2px;text-align:center}
+.dpwk span{font-size:.74rem;font-weight:600;color:var(--ink-2);padding:2px 0 4px}
+.dpdays button,.dpcol button,.dplinks button{appearance:none;border:0;background:none;font:inherit;font-size:.86rem;color:var(--ink);border-radius:6px;cursor:pointer}
+.dpdays button{height:30px}
+.dpdays button:hover:not(:disabled),.dpcol button:hover:not(:disabled){background:var(--accent-soft)}
+.dpdays button.today{box-shadow:inset 0 0 0 1px var(--accent)}
+.dpdays button.on,.dpcol button.on{background:var(--accent);color:#fff;font-weight:600;box-shadow:none}
+.dpdays button:disabled,.dpcol button:disabled{color:var(--ink-3);opacity:.4;cursor:not-allowed}
+.dplinks{display:flex;justify-content:space-between;margin-top:6px}
+.dplinks button{color:var(--accent);font-weight:600;padding:4px 6px}
+.dplinks button:hover{background:var(--accent-soft)}
+.dpcols{display:grid;grid-template-columns:repeat(3,44px);gap:2px;border-left:1px solid var(--rule);padding-left:8px}
+.dpcol{height:252px;overflow-y:auto;display:grid;gap:2px;align-content:start;scrollbar-width:none}
+.dpcol::-webkit-scrollbar{display:none}
+.dpcol button{height:30px;width:100%}
+.dpfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
 @media(max-width:600px){
-  .dpop{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:200;box-shadow:0 0 0 100vmax rgba(13,18,25,.4),var(--sh-3)}
+  .dpop{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:200;box-shadow:0 0 0 100vmax rgba(13,18,25,.4),var(--sh-3)}
   .dpop.anim{animation:dpup .22s ease-out}
-  .dpmain{grid-template-columns:1fr 84px}
-  .dpdays button{height:40px;font-size:.95rem}
-  .dpt{height:282px}
-  .dpt button{height:36px}
+  .dpmain{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .dpwk,.dpdays{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .dpdays button{padding:0}
+  .dpcols{grid-template-columns:repeat(3,38px);padding-left:6px}
+  .dpdays button{height:36px}
+  .dpcol{height:270px}
+  .dpcol button{height:34px}
   .dpfoot .btn{padding:10px 16px}
 }
 @keyframes dpup{from{transform:translateY(100%)}}
-@keyframes dpin{from{opacity:0;transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.dpop{animation:none}}
-.dpmain{display:grid;grid-template-columns:1fr 76px;gap:12px}
-.dphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.dphead b{font-size:.9rem}
-.dphead button{appearance:none;border:0;background:none;width:30px;height:30px;border-radius:8px;font-size:1.2rem;color:var(--ink-2);cursor:pointer}
-.dphead button:hover:not(:disabled){background:var(--surface-2)}
-.dphead button:disabled{opacity:.3;cursor:default}
-.dpwk,.dpdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-.dpwk span{font-size:.72rem;font-weight:600;color:var(--ink-3);padding:2px 0 4px}
-.dpdays button,.dpt button{appearance:none;border:0;background:none;font:inherit;font-size:.86rem;color:var(--ink);border-radius:8px;cursor:pointer}
-.dpdays button{height:32px;position:relative}
-.dpdays button:hover:not(:disabled),.dpt button:hover:not(:disabled){background:var(--accent-soft)}
-.dpdays button.today::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
-.dpdays button.on,.dpt button.on{background:var(--accent);color:#fff;font-weight:600}
-.dpdays button.on::after{background:#fff}
-.dpdays button:disabled,.dpt button:disabled{color:var(--ink-3);opacity:.45;cursor:not-allowed;text-decoration:line-through}
-.dptime{border-left:1px solid var(--rule);padding-left:10px;min-width:0}
-.dpt-h{margin:6px 0 9px;font-size:.78rem;font-weight:600;color:var(--ink-3);text-align:center}
-.dpt{height:236px;overflow-y:auto;display:grid;gap:2px;align-content:start;scrollbar-width:thin}
-.dpt button{height:30px;width:100%}
-.dpnone{font-size:.78rem;color:var(--ink-3);text-align:center;margin:20px 0 0;line-height:1.3}
-.dpfoot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
-.dpsum{flex:1;min-width:0;font-size:.8rem;color:var(--ink-3)}
-.dpsum.set{color:var(--ink);font-weight:600}
 .fmsg.fadj{color:var(--warn);font-weight:500;font-size:.76rem}
 #steps{scroll-margin-top:20px}
 .qn{flex:0 0 4.6rem;text-align:right}
@@ -839,7 +841,7 @@ function render(){
   if(FX.shot){const ph=$("#phone");if(ph)ph.classList.add("shutter");}
   FX={};
   wirePad();wireHold();decorate();tug();save();
-  const dl=$(".dpt");if(dl){const b=dl.querySelector(".on")||dl.querySelector("button:not(:disabled)");if(b)dl.scrollTop=Math.max(0,b.offsetTop-dl.offsetTop-6);}
+  document.querySelectorAll(".dpcol").forEach(c=>{const b=c.querySelector(".on")||c.querySelector("button:not(:disabled)");if(b)c.scrollTop=Math.max(0,b.offsetTop-c.offsetTop-4);});
   if(S.dp)S.dp.anim=0;
 }
 function renderGuide(){
@@ -985,38 +987,54 @@ const minTime=()=>toInput(Math.ceil(now()/(5*MIN))*5*MIN);
 /* Earliest allowed values. The picker greys out anything earlier. */
 const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+15*MIN):"";return p>m?p:m;};
 /* Date and time picker: a calendar and a time list, set only when the user presses Select. */
-const SLOTS=[];for(let h=0;h<24;h++)for(let m=0;m<60;m+=15)SLOTS.push(pad2(h)+":"+pad2(m));
 const dpMin=k=>k==="pickupBy"?minTime():minDeliver(S.draft);
-function dtField(k){
-  const d=S.draft,v=d[k],dp=S.dp&&S.dp.k===k?S.dp:null;
-  return '<div class="dtf"><button type="button" class="dtbtn'+(v?"":" ph")+'" id="f-'+k+'" data-dpopen="'+k+'" aria-haspopup="dialog" aria-expanded="'+!!dp+'"><span>'+(v?esc(fmtDTL(v)):"Select date and time")+"</span>"+CAL_IC+"</button>"+(dp?dpPanel(dp):"")+"</div>";
-}
 const CAL_IC='<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.6"/><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6"/></svg>';
-const fmtDTL=v=>{const t=fromInput(v);return new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+", "+fmtT(t);};
+/* Shown the way the browser's own picker shows it: 17-Dec-2026 04:45 PM */
+const fmtNat=v=>{const t=new Date(fromInput(v)),h=t.getHours();return pad2(t.getDate())+"-"+t.toLocaleDateString("en-GB",{month:"short"})+"-"+t.getFullYear()+" "+pad2(h%12||12)+":"+pad2(t.getMinutes())+" "+(h<12?"AM":"PM");};
+function dtField(k){
+  const v=S.draft[k],dp=S.dp&&S.dp.k===k?S.dp:null;
+  return '<div class="dtf"><button type="button" class="dtbtn'+(v?"":" ph")+'" id="f-'+k+'" data-dpopen="'+k+'" aria-haspopup="dialog" aria-expanded="'+!!dp+'"><span>'+(v?esc(fmtNat(v)):"dd-mmm-yyyy --:-- --")+"</span>"+CAL_IC+"</button>"+(dp?dpPanel(dp):"")+"</div>";
+}
+/* The same picker as the browser's (calendar, then hour, minute and AM/PM), with Cancel and Select added.
+   Nothing is chosen until the user picks it, and anything before the earliest allowed time is greyed out. */
+const dpAt=(day,h,mi,ap)=>day+"T"+pad2(h%12+(ap==="PM"?12:0))+":"+pad2(mi);
+function dpCan(dp,part,val){
+  if(!dp.day)return true;
+  const h=part==="h"?val:(dp.h!=null?dp.h:11),mi=part==="mi"?val:(dp.mi!=null?dp.mi:59),ap=part==="ap"?val:(dp.ap||"PM");
+  return dpAt(dp.day,h,mi,ap)>=dpMin(dp.k);
+}
+function dpTidy(dp){
+  if(!dp.day)return;
+  if(dp.ap&&!dpCan(dp,"ap",dp.ap))dp.ap=null;
+  if(dp.h!=null&&!dpCan(dp,"h",dp.h))dp.h=null;
+  if(dp.mi!=null&&!dpCan(dp,"mi",dp.mi))dp.mi=null;
+}
+const dpReady=dp=>!!(dp.day&&dp.h!=null&&dp.mi!=null&&dp.ap);
 function dpPanel(dp){
-  const min=dpMin(dp.k),minD=min.slice(0,10),today=toInput(now()).slice(0,10);
-  const first=new Date(dp.y,dp.m,1),off=(first.getDay()+6)%7,n=new Date(dp.y,dp.m+1,0).getDate();
+  const minD=dpMin(dp.k).slice(0,10),today=toInput(now()).slice(0,10);
+  const first=new Date(dp.y,dp.m,1),off=first.getDay(),n=new Date(dp.y,dp.m+1,0).getDate();
   const ym=dp.y+"-"+pad2(dp.m+1),canPrev=ym>minD.slice(0,7);
-  const dayOK=x=>x>minD||(x===minD&&SLOTS.some(t=>x+"T"+t>=min));
   let cal="";for(let i=0;i<off;i++)cal+="<span></span>";
-  for(let i=1;i<=n;i++){const x=ym+"-"+pad2(i),ok=dayOK(x);
-    cal+='<button type="button" data-dpday="'+x+'"'+(ok?"":" disabled")+' class="'+(x===dp.day?"on":"")+(x===today?" today":"")+'" aria-label="'+x+'">'+i+"</button>";}
-  const times=dp.day?SLOTS.map(t=>{const ok=dp.day+"T"+t>=min;return '<button type="button" data-dptime="'+t+'"'+(ok?"":" disabled")+(t===dp.time?' class="on"':"")+">"+t+"</button>";}).join("")
-    :'<p class="dpnone">Pick a date first</p>';
-  const pick=dp.day&&dp.time?fmtDTL(dp.day+"T"+dp.time):"Choose a date and a time";
+  for(let i=1;i<=n;i++){const x=ym+"-"+pad2(i);
+    cal+='<button type="button" data-dpday="'+x+'"'+(x>=minD?"":" disabled")+' class="'+(x===dp.day?"on":"")+(x===today?" today":"")+'">'+i+"</button>";}
+  const col=(part,vals,lab)=>'<div class="dpcol" data-col="'+part+'">'+vals.map(v=>{const ok=dpCan(dp,part,v),on=dp[part]===v;
+    return '<button type="button" data-dp'+part+'="'+v+'"'+(ok?"":" disabled")+(on?' class="on"':"")+">"+lab(v)+"</button>";}).join("")+"</div>";
+  const hrs=[];for(let h=1;h<=12;h++)hrs.push(h);
+  const mins=[];for(let m=0;m<60;m++)mins.push(m);
   return '<div class="dpop'+(dp.anim?" anim":"")+'" role="dialog" aria-label="Choose date and time"><div class="dpmain"><div class="dpcal">'+
-    '<div class="dphead"><button type="button" data-dpnav="-1" aria-label="Previous month"'+(canPrev?"":" disabled")+'>‹</button><b>'+first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})+'</b><button type="button" data-dpnav="1" aria-label="Next month">›</button></div>'+
-    '<div class="dpwk"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div><div class="dpdays">'+cal+"</div></div>"+
-    '<div class="dptime"><p class="dpt-h">Time</p><div class="dpt">'+times+"</div></div></div>"+
-    '<div class="dpfoot"><span class="dpsum'+(dp.day&&dp.time?" set":"")+'">'+esc(pick)+'</span><button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dp.day&&dp.time?"":" disabled")+">Select</button></div></div>";
+    '<div class="dphead"><b>'+first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})+'</b><span><button type="button" data-dpnav="-1" aria-label="Previous month"'+(canPrev?"":" disabled")+'>&#8593;</button><button type="button" data-dpnav="1" aria-label="Next month">&#8595;</button></span></div>'+
+    '<div class="dpwk"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="dpdays">'+cal+"</div>"+
+    '<div class="dplinks"><button type="button" data-dpclear>Clear</button><button type="button" data-dptoday>Today</button></div></div>'+
+    '<div class="dpcols">'+col("h",hrs,v=>pad2(v))+col("mi",mins,v=>pad2(v))+col("ap",["AM","PM"],v=>v)+"</div></div>"+
+    '<div class="dpfoot"><button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dpReady(dp)?"":" disabled")+">Select</button></div></div>";
 }
 function dpOpen(k){
-  const v=S.draft[k],min=dpMin(k),base=v||min,dt=new Date(fromInput(base));
-  S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:v?v.slice(0,10):null,time:v?v.slice(11,16):null,anim:1};render();
+  const v=S.draft[k],dt=new Date(fromInput(v||dpMin(k))),H=dt.getHours();
+  S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:v?v.slice(0,10):null,h:v?(H%12||12):null,mi:v?dt.getMinutes():null,ap:v?(H<12?"AM":"PM"):null,anim:1};render();
 }
 function dpSelect(){
-  const dp=S.dp,dr=S.draft;if(!dp||!dp.day||!dp.time)return;
-  dr[dp.k]=dp.day+"T"+dp.time;dr.touched=dr.touched||{};dr.touched[dp.k]=1;
+  const dp=S.dp,dr=S.draft;if(!dp||!dpReady(dp))return;
+  dr[dp.k]=dpAt(dp.day,dp.h,dp.mi,dp.ap);dr.touched=dr.touched||{};dr.touched[dp.k]=1;
   if(dp.k==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
   S.dp=null;liveCheck();render();const b=$("#f-"+dp.k);if(b)b.focus();
 }
@@ -1361,8 +1379,11 @@ document.addEventListener("click",e=>{
   if(t.id==="guideBack"){goBack();return;}
   if(d.dpopen){if(S.dp&&S.dp.k===d.dpopen){S.dp=null;render();}else dpOpen(d.dpopen);return;}
   if(d.dpnav&&S.dp){let m=S.dp.m+ +d.dpnav,y=S.dp.y;if(m<0){m=11;y--;}if(m>11){m=0;y++;}S.dp.m=m;S.dp.y=y;render();return;}
-  if(d.dpday&&S.dp){S.dp.day=d.dpday;if(S.dp.time&&d.dpday+"T"+S.dp.time<dpMin(S.dp.k))S.dp.time=null;render();return;}
-  if(d.dptime&&S.dp){S.dp.time=d.dptime;render();return;}
+  if(S.dp&&(d.dpday||d.dph||d.dpmi||d.dpap)){const dp=S.dp;
+    if(d.dpday)dp.day=d.dpday;if(d.dph)dp.h=+d.dph;if(d.dpmi)dp.mi=+d.dpmi;if(d.dpap)dp.ap=d.dpap;
+    dpTidy(dp);render();return;}
+  if(has("dptoday")&&S.dp){const t=new Date(now()),x=toInput(now()).slice(0,10);S.dp.y=t.getFullYear();S.dp.m=t.getMonth();if(x>=dpMin(S.dp.k).slice(0,10))S.dp.day=x;dpTidy(S.dp);render();return;}
+  if(has("dpclear")&&S.dp){const k=S.dp.k;S.draft[k]="";S.dp=null;liveCheck();render();const b=$("#f-"+k);if(b)b.focus();return;}
   if(has("dpcancel")){const k=S.dp&&S.dp.k;S.dp=null;render();const b=k&&$("#f-"+k);if(b)b.focus();return;}
   if(has("dpok")){dpSelect();return;}
   if(t.id==="clearForm"){S.draft=newDraft();render();return;}
