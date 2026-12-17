@@ -248,6 +248,7 @@ a{color:var(--accent)}
 .partrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .partrow select{flex:1;min-width:0;font-family:var(--body);font-size:.91rem;padding:8px 10px;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink)}
 .partrow input{width:70px;font-family:var(--body);padding:8px;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink)}
+.seg.bad{border-color:var(--bad);background:var(--bad-soft)}
 .formerr{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:7px;padding:8px 12px;font-size:.86rem}
 
 .device{width:344px;max-width:100%;margin:0 auto;padding:10px;border-radius:46px;background:#1b2129;box-shadow:var(--sh-3),inset 0 0 0 2px #2d3540}
@@ -276,6 +277,27 @@ a{color:var(--accent)}
 .dempty h4{font-family:var(--display);font-size:1.2rem;margin-bottom:4px}
 .dempty p{font-size:.88rem;color:var(--ink-2);line-height:1.45;max-width:16rem}
 .dempty .btn{margin-top:16px}
+.dtabs{flex:none;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-top:1px solid var(--rule)}
+.dtabs button{appearance:none;border:0;background:none;padding:8px 0 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;font-size:.76rem;color:var(--ink-3);cursor:pointer}
+.dtabs button .ic{width:20px;height:20px}
+.dtabs button[aria-current="true"]{color:var(--lgx);font-weight:600}
+.dtop .dsub{font-size:.84rem;opacity:.85;margin-top:1px}
+.dback{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.8rem;font-weight:600;padding:2px 11px;border-radius:99px;cursor:pointer;margin-bottom:6px}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dstats div{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 6px;text-align:center}
+.dstats b{display:block;font-size:1.4rem;line-height:1.15}
+.dstats span{font-size:.74rem;color:var(--ink-3)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;font-weight:600;margin:16px 2px 6px}
+.dh span{font-size:.8rem;font-weight:400;color:var(--ink-3)}
+.dcard{display:grid;gap:2px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.dcard:hover{border-color:var(--lgx)}
+.dcard .dc1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;font-weight:600}
+.dcard .dc2{font-size:.84rem;color:var(--ink-2);line-height:1.35}
+.dcard .dc3{font-size:.78rem;color:var(--ink-3)}
+.pill.ontime{background:var(--ok-soft);color:var(--ok)}
+.pill.late{background:var(--bad-soft);color:var(--bad)}
+.pill.live{background:var(--lgx-soft,#e3f1ef);color:var(--lgx)}
+.dnone{font-size:.86rem;color:var(--ink-3);padding:4px 2px}
 .dsum{width:100%;margin:18px 0 14px;border:1px solid var(--rule);border-radius:14px;padding:2px 14px;text-align:left;background:var(--page)}
 .dsum div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:.84rem}
 .dsum div+div{border-top:1px solid var(--rule)}
@@ -581,7 +603,7 @@ const st0=()=>{const o=focusOrder();return o?o.status:null;};
 const STEPS=[
   {l:"Order",d:"Technician",role:"tech",tab:"new",go:"Open the order form",
    who:"You're the field technician. You need a part on site today.",
-   todo:[["Pick a part and a quantity",()=>!!S.draft&&S.draft.items.some(i=>i.sku)],["Check the Pick up by and Deliver by times",()=>!!(S.draft&&S.draft.seenTimes)],["Submit the order"]],
+   todo:[["Choose the route",()=>!!S.draft&&!!S.draft.pickup&&!!S.draft.deliver],["Set both deadlines and the priority",()=>!!S.draft&&!!S.draft.pickupBy&&!!S.draft.deliverBy&&!!S.draft.priority],["Pick a part",()=>!!S.draft&&S.draft.items.some(i=>i.sku)],["Submit the order"]],
    tip:"Submit with a field missing to see the form checks.",
    done:"Order placed. It's on the control tower board."},
   {l:"Assign",d:"Control tower",role:"tower",tab:"board",open:true,go:"Open the control tower",
@@ -601,7 +623,7 @@ const STEPS=[
    done:"Delivered, signed for and closed."},
   {l:"Record",d:"Both sides",role:"admin",tab:"overview",open:true,go:"Open the finished record",
    who:"Done. This is the finished record, with proof at every step.",
-   todo:[["Read the timeline, photos and signature",()=>!!(S.r4&&S.r4.rec)],["Switch roles above to compare the client and logistics views",()=>!!(S.r4&&S.r4.client&&S.r4.lgx)]],
+   todo:[["Read the timeline, photos and signature",()=>!!(S.r4&&S.r4.rec)],["Switch roles above to compare the client and logistics views",()=>!!(S.r4&&S.r4.client&&S.r4.lgx)],["See Arun’s day on the driver app’s Today tab",()=>!!(S.r4&&S.r4.day)]],
    tip:"Turn on Design notes in the app bar to see why each screen works the way it does.",
    done:null}
 ];
@@ -612,19 +634,19 @@ function progress(){
 /* Is the app showing the screen the current step needs? */
 function onStep(){
   const st=STEPS[S.step];
-  return S.role===st.role&&(S.step!==1||S.open===S.focus||S.open==null)&&(S.step!==0||S.tab==="new"&&!S.open);
+  return S.role===st.role&&(S.step!==1||S.open===S.focus||S.open==null)&&(S.step!==0||S.tab==="new"&&!S.open)&&((S.step!==2&&S.step!==3)||(S.dtab||"job")==="job");
 }
 function gotoStep(){
   const i=progress(),st=STEPS[i];
   S.step=i;S.role=st.role;S.tab=st.tab;S.open=(st.open&&S.focus)?S.focus:null;S.flash=null;
-  if(st.role==="driver"&&S.focus)S.djob=S.focus;
+  if(st.role==="driver"&&S.focus){S.djob=S.focus;S.dtab="job";S.dview=null;}
   render();scrollApp();
 }
 function scrollApp(){const a=$("#app");if(a&&a.getBoundingClientRect().top<0)a.scrollIntoView({block:"start",behavior:"smooth"});}
 
 /* ---------- Design notes: short, one problem and one decision each. ---------- */
 const NOTES={
-  pri:{h:"Urgent takes a deliberate click",p:"Priority was a dropdown, so Urgent got picked by accident and the urgent queue filled up with routine orders.",d:"Both options sit on screen and Normal is the default. Urgent jumps the queue, so choosing it has to be on purpose."},
+  pri:{h:"Urgent takes a deliberate click",p:"Priority was a dropdown, so Urgent got picked by accident and the urgent queue filled up with routine orders.",d:"Both options sit side by side and nothing is preselected, so every order states its priority on purpose."},
   deadlines:{h:"Two deadlines, not one window",p:"A single “deliver within” window could not tell a late pickup from a slow drive, so nobody knew which side caused a miss.",d:"Pick up by and Deliver by are tracked separately, using the same words on every screen, so a late order shows where the time went."},
   board:{h:"Each row says what to do next",p:"The board showed a raw status, so the controller had to work out which orders needed them.",d:"Every row reads as stage, then action (“No driver yet → Assign one”), with the time left on that stage."},
   count:{h:"A missing part needs a reason",p:"Drivers changed quantities without saying why, so a missing part could never be followed up.",d:"Any count that differs from the order asks for a reason before the step can be confirmed, and more cannot be delivered than was collected."},
@@ -704,7 +726,7 @@ function render(){
     '<span class="rnow">You are <b>'+esc(me.name)+"</b>"+vbadge(me.org==="lgx")+"</span>";
   $("#appnav").className="appnav"+(me.org==="lgx"?" lgx":"");
   $("#tabstrip").innerHTML=nav.map(n=>'<button data-tab="'+n[0]+'" aria-current="'+(n[0]===S.tab&&!S.open)+'">'+n[2]+esc(n[1])+navCount(n[0])+"</button>").join("");
-  const pb=$("#phone .dbody"),pk=S.role+"|"+S.djob+"|"+(S.djob&&O(S.djob)?O(S.djob).status:""),keep=pb&&PK===pk?pb.scrollTop:0;
+  const pb=$("#phone .dbody"),pk=S.role+"|"+S.djob+"|"+(S.djob&&O(S.djob)?O(S.djob).status:"")+"|"+S.dtab+"|"+S.dview,keep=pb&&PK===pk?pb.scrollTop:0;
   $("#main").innerHTML=(S.flash?'<div class="note info">'+esc(S.flash)+"</div>":"")+(op?orderView(op):tabView());
   const nb=$("#phone .dbody");if(nb)nb.scrollTop=keep;PK=pk;
   if(FX.shot){const ph=$("#phone");if(ph)ph.classList.add("shutter");}
@@ -712,7 +734,7 @@ function render(){
   wirePad();wireHold();decorate();tug();save();
 }
 function renderGuide(){
-  if(progress()===4){const r=S.r4||(S.r4={});if(S.open===S.focus)r.rec=1;if(r.rec)r[roleOf(S.role).org]=1;}
+  if(progress()===4){const r=S.r4||(S.r4={});if(S.open===S.focus)r.rec=1;if(r.rec)r[roleOf(S.role).org]=1;if(S.role==="driver"&&S.dtab==="today")r.day=1;}
   const p=progress(),st=STEPS[p],nx=$("#guideNext"),o=focusOrder();
   S.step=p;
   $("#steps").innerHTML=STEPS.map((s,i)=>{
@@ -796,7 +818,7 @@ function clientOrders(){
 }
 function newDraft(){
   const t=Math.ceil(now()/(5*MIN))*5*MIN;
-  return {pickup:DEPOTS[0],deliver:SITES[0],pickupBy:toInput(t+60*MIN),deliverBy:toInput(t+180*MIN),priority:"NORMAL",
+  return {pickup:"",deliver:"",pickupBy:"",deliverBy:"",priority:"",
     technician:"Aisyah Rahman",phone:"123456789",notes:"",items:[{sku:"",qty:1}],errs:{}};
 }
 function fld(key,label,ctl,opt){
@@ -806,17 +828,18 @@ function fld(key,label,ctl,opt){
 }
 function newForm(){
   if(!S.draft)S.draft=newDraft();
-  const d=S.draft,sel=(k,list)=>'<select id="f-'+k+'" data-f="'+k+'">'+list.map(x=>"<option"+(x===d[k]?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
+  const d=S.draft,sel=(k,list,ph)=>'<select id="f-'+k+'" data-f="'+k+'"><option value="">'+ph+"</option>"+list.map(x=>"<option"+(x===d[k]?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
   const errs=Object.keys(d.errs).length;
   return '<div class="hd"><div><h3>New order</h3><span class="sub">The logistics team collects from the warehouse and delivers to your job site</span></div></div>'+
    '<div class="card"><div style="padding:16px 18px">'+
    '<div class="sechead"><b>Route</b></div>'+
-   '<div class="g2">'+fld("pickup","Collect from",sel("pickup",DEPOTS),{req:1})+fld("deliver","Deliver to",sel("deliver",SITES),{req:1})+"</div>"+
+   '<div class="g2">'+fld("pickup","Collect from",sel("pickup",DEPOTS,"Select a warehouse…"),{req:1})+fld("deliver","Deliver to",sel("deliver",SITES,"Select a job site…"),{req:1})+"</div>"+
    '<div class="sechead" data-why="deadlines"><b>Deadlines</b><span>Kuala Lumpur time. Both are tracked; delivery is measured from collection.</span></div>'+
    '<div class="g3">'+
      fld("pickupBy","Pick up by",'<input type="datetime-local" id="f-pickupBy" data-f="pickupBy" value="'+esc(d.pickupBy)+'">',{req:1,hint:"Collected from the warehouse by"})+
      fld("deliverBy","Deliver by",'<input type="datetime-local" id="f-deliverBy" data-f="deliverBy" value="'+esc(d.deliverBy)+'">',{req:1,hint:"On site with the technician by"})+
-     '<div class="field" data-why="pri"><span class="flabel">Priority</span><div class="seg"><button type="button" data-pri="NORMAL" aria-pressed="'+(d.priority==="NORMAL")+'">Normal</button><button type="button" data-pri="URGENT" aria-pressed="'+(d.priority==="URGENT")+'">Urgent</button></div><span class="fhint">'+(d.priority==="URGENT"?"Jumps the queue. Use for a stopped lift.":"Worked to your deadlines.")+"</span></div>"+
+     '<div class="field'+(d.errs.priority?" bad":"")+'" data-why="pri"><span class="flabel">Priority <span class="req">*</span></span><div class="seg'+(d.errs.priority?" bad":"")+'"><button type="button" data-pri="NORMAL" aria-pressed="'+(d.priority==="NORMAL")+'">Normal</button><button type="button" data-pri="URGENT" aria-pressed="'+(d.priority==="URGENT")+'">Urgent</button></div>'+
+       (d.errs.priority?'<span class="ferr">'+esc(d.errs.priority)+"</span>":'<span class="fhint">'+(d.priority==="URGENT"?"Jumps the queue. Use for a stopped lift.":d.priority==="NORMAL"?"Worked to your deadlines.":"Choose one.")+"</span>")+"</div>"+
    "</div>"+
    '<div class="sechead"><b>On site</b></div>'+
    '<div class="g2">'+fld("technician","Technician on site",'<input id="f-technician" data-f="technician" value="'+esc(d.technician)+'">',{req:1})+
@@ -824,7 +847,7 @@ function newForm(){
    fld("notes","Notes for the driver",'<textarea id="f-notes" data-f="notes" rows="2" placeholder="Loading bay, access instructions, who to call">'+esc(d.notes)+"</textarea>")+
    '<div class="sechead"><b>Parts</b></div>'+
    '<div class="field'+(d.errs.items?" bad":"")+'" style="margin-bottom:6px">'+d.items.map((i,x)=>
-     '<div class="partrow"><select data-part="'+x+'" aria-label="Part"'+(d.errs.items&&!i.sku?' style="border-color:var(--bad);background:var(--bad-soft)"':"")+'><option value="">Choose a part…</option>'+
+     '<div class="partrow"><select data-part="'+x+'" aria-label="Part"'+(d.errs.items&&!i.sku?' style="border-color:var(--bad);background:var(--bad-soft)"':"")+'><option value="">Select a part…</option>'+
      PARTS.map(p=>{
        // A part already on another line is greyed out: change that line's
        // quantity instead of listing the same part twice.
@@ -843,6 +866,9 @@ function submitOrder(){
   const d=S.draft,e={},t=now();
   const pu=fromInput(d.pickupBy),de=fromInput(d.deliverBy);
   const items=d.items.filter(i=>i.sku).map(i=>({sku:i.sku,desc:PARTS.find(p=>p[0]===i.sku)[1],qty:Math.max(1,+i.qty||1),picked:null,delivered:null,shortReason:null}));
+  if(!d.pickup)e.pickup="Choose the warehouse to collect from.";
+  if(!d.deliver)e.deliver="Choose the job site to deliver to.";
+  if(!d.priority)e.priority="Choose Normal or Urgent.";
   if(!pu)e.pickupBy="Choose a pickup time.";
   else if(pu<t-MIN)e.pickupBy="'Pick up by' can't be in the past.";
   if(!de)e.deliverBy="Choose a delivery time.";
@@ -909,8 +935,41 @@ function ddFor(o){
 }
 const SBAR='<div class="sbar"><span>TIME</span><span class="isl"></span><span class="ic"><svg viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.3" y="5" width="3" height="6" rx="1"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/><rect x="12.9" y="0" width="3" height="11" rx="1"/></svg><svg viewBox="0 0 22 11" style="width:22px"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="currentColor" opacity=".6"/><rect x="2" y="2" width="13" height="7" rx="1.6" fill="currentColor"/><rect x="19.6" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".6"/></svg></span></div>';
 /* A real phone shape: status bar, header, scrolling body, action bar pinned to the bottom. */
-const phone=(top,body,foot)=>'<div class="device" id="phone"><div class="scr">'+SBAR.replace("TIME",fmtT(now()))+top+body+(foot?'<div class="dfoot">'+foot+"</div>":"")+'<div class="homebar"><i></i></div></div></div>';
+const dTabs=()=>'<nav class="dtabs">'+[["job","Job",SVG.van],["today","Today",SVG.list]].map(t=>'<button data-dtab="'+t[0]+'" aria-current="'+((S.dtab||"job")===t[0])+'">'+t[2]+t[1]+"</button>").join("")+"</nav>";
+const phone=(top,body,foot)=>'<div class="device" id="phone"><div class="scr">'+SBAR.replace("TIME",fmtT(now()))+top+body+(foot?'<div class="dfoot">'+foot+"</div>":"")+dTabs()+'<div class="homebar"><i></i></div></div></div>';
+/* The driver's day: what's still open, what's done, and the proof for each closed job. */
+const onTime=o=>o.deliveredAt&&o.deliveredAt<=o.dueAt;
+const partsOf=o=>[o.items.reduce((a,i)=>a+(i.delivered||0),0),o.items.reduce((a,i)=>a+i.qty,0)];
+function driverToday(){
+  const mine=DB.orders.filter(o=>o.driver&&o.driver.code==="DRV-005");
+  const done=mine.filter(closed).sort((a,b)=>b.closedAt-a.closedAt),open=mine.filter(o=>!closed(o));
+  const v=S.dview&&O(S.dview);
+  if(v){
+    const pq=partsOf(v);
+    const top='<div class="dtop"><button class="dback" data-dview="">‹ Today</button><div class="r1">Closed '+fmtT(v.closedAt)+'</div><div class="r2">'+esc(v.ref)+"</div></div>";
+    let h='<div class="route"><div><span class="pt"></span><span class="lbl">Collected · '+fmtT(v.pickedAt)+"</span><b>"+esc(v.pickup)+'</b></div><div><span class="pt drop"></span><span class="lbl">Delivered · '+fmtT(v.deliveredAt)+" · due "+fmtT(v.dueAt)+"</span><b>"+esc(v.deliver)+"</b></div>"+
+      '<span class="contact">Handed to <b>'+esc(v.signedBy||v.technician)+"</b> "+(onTime(v)?'<span class="pill ontime">On time</span>':'<span class="pill late">Late</span>')+"</span></div>";
+    h+='<div class="dsec"><p class="dlabel">Parts · '+pq[0]+" of "+pq[1]+" delivered</p>"+v.items.map(i=>{
+      const r=i.shortReason||i.dropReason;
+      return '<div class="itemrow"><span style="flex:1;min-width:0">'+esc(i.desc)+(r?'<span style="display:block;font-size:.78rem;color:var(--warn)">'+esc(r)+"</span>":"")+'</span><span class="mono">'+(i.delivered||0)+" / "+i.qty+"</span></div>";
+    }).join("")+"</div>";
+    h+='<div class="dsec"><p class="dlabel">Proof of delivery</p><div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>Photo at the site · "+fmtT(v.deliveredAt)+"</span></div>"+
+      (v.signature?'<img class="sigimg" src="'+v.signature+'" alt="Signature">':"")+'<p class="fhint" style="margin:6px 0 0">Signed by <b>'+esc(v.signedBy)+"</b> at "+fmtT(v.signedAt)+"</p></div>";
+    return phone(top,'<div class="dbody">'+h+"</div>","");
+  }
+  const ok=done.filter(onTime).length,parts=done.reduce((a,o)=>a+partsOf(o)[0],0);
+  const top='<div class="dtop"><div class="r1">Arun Maniam · DRV-005</div><div class="r2">Today</div><div class="dsub">'+new Date(now()).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+"</div></div>";
+  let h='<div class="dstats"><div><b>'+done.length+"</b><span>Completed</span></div><div><b>"+(done.length?ok+"/"+done.length:"–")+"</b><span>On time</span></div><div><b>"+parts+"</b><span>Parts delivered</span></div></div>";
+  h+='<p class="dh">In progress<span>'+open.length+"</span></p>"+(open.length?open.map(o=>
+    '<button class="dcard" data-dopen="'+o.id+'"><span class="dc1">'+esc(o.ref)+'<span class="pill live">'+esc({OFFERED:"New offer",ACCEPTED:"Go to pickup",PICKED_UP:"Go to drop-off",DELIVERED:"To close"}[o.status])+'</span></span><span class="dc2">'+esc(o.pickup)+" → "+esc(o.deliver)+'</span><span class="dc3">Deliver by '+fmtT(o.dueAt)+"</span></button>").join("")
+    :'<p class="dnone">Nothing in progress.</p>');
+  h+='<p class="dh">Completed<span>'+done.length+"</span></p>"+(done.length?done.map(o=>{const pq=partsOf(o);
+    return '<button class="dcard" data-dview="'+o.id+'"><span class="dc1">'+esc(o.ref)+(onTime(o)?'<span class="pill ontime">On time</span>':'<span class="pill late">Late</span>')+'</span><span class="dc2">'+esc(o.pickup)+" → "+esc(o.deliver)+'</span><span class="dc3">Delivered '+fmtT(o.deliveredAt)+" · "+pq[0]+" of "+pq[1]+" parts · signed by "+esc(o.signedBy)+"</span></button>";}).join("")
+    :'<p class="dnone">No completed jobs yet. They appear here, with their proof, once closed.</p>');
+  return phone(top,'<div class="dbody">'+h+"</div>","");
+}
 function driverJobs(){
+  if(S.dtab==="today")return driverToday();
   const js=driverJobsList(),f=focusOrder();
   if(!js.length){
     const top='<div class="dtop"><div class="r1">Arun Maniam · DRV-005</div><div class="r2">My jobs</div></div>';
@@ -919,7 +978,7 @@ function driverJobs(){
       return phone(top,'<div class="dempty"><span class="ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+
         "<h4>Job closed</h4><p>Delivered, signed for and sealed. Both sides now see the same record.</p>"+
         '<div class="dsum"><div><span>Order</span><b class="mono">'+esc(f.ref)+"</b></div><div><span>Delivered</span><b>"+fmtT(f.deliveredAt)+" · "+(f.deliveredAt<=f.dueAt?"on time":"late")+"</b></div><div><span>Signed by</span><b>"+esc(f.signedBy)+"</b></div><div><span>Parts</span><b>"+n+" of "+q+"</b></div></div>"+
-        '<p style="font-size:.8rem;color:var(--ink-3)">No more jobs today.</p></div>');
+        '<button class="btn" data-dtab="today">See today’s summary</button></div>');
     }
     return phone(top,'<div class="dempty"><span class="ico">'+SVG.van+"</span><h4>No jobs yet</h4><p>When the control tower offers Arun a job, it shows up here.</p>"+
       (f&&f.status==="PENDING"?'<button class="btn" data-step="1">Go to the control tower</button>':"")+"</div>");
@@ -1101,16 +1160,18 @@ document.addEventListener("click",e=>{
   if(has("qm")||has("qp")){const x=+(has("qm")?d.qm:d.qp);S.dd.qty[x]=Math.max(0,S.dd.qty[x]+(has("qm")?-1:1));S.dd.err=null;render();return;}
   if(d.cp){confirmStep(O(+d.cp));return;}
   if(d.dj){S.djob=+d.dj;render();return;}
-  if(d.pri){S.draft.priority=d.pri;render();return;}
+  if(d.dtab){S.dtab=d.dtab;S.dview=null;render();return;}
+  if(has("dview")){S.dview=d.dview?+d.dview:null;render();return;}
+  if(d.dopen){S.dtab="job";S.dview=null;S.djob=+d.dopen;render();return;}
+  if(d.pri){S.draft.priority=d.pri;delete S.draft.errs.priority;render();return;}
   if(t.id==="addLine"){S.draft.items.push({sku:"",qty:1});render();return;}
   if(has("rmline")){S.draft.items.splice(+d.rmline,1);render();return;}
   if(t.id==="go"){submitOrder();return;}
   if(t.id==="sc"){const p=$("#sp");if(p)p.getContext("2d").clearRect(0,0,p.width,p.height);if(S.dd){S.dd.sig=null;render();}return;}
 });
 function seeTimes(t){
-  if(S.draft&&!S.draft.seenTimes&&(t.dataset.f==="pickupBy"||t.dataset.f==="deliverBy")){S.draft.seenTimes=true;renderGuide();save();}
+  if(S.draft&&(t.dataset.f==="pickupBy"||t.dataset.f==="deliverBy")){S.draft[t.dataset.f]=t.value;renderGuide();}
 }
-document.addEventListener("focusin",e=>seeTimes(e.target));
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
   seeTimes(t);
@@ -1124,6 +1185,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
+  if((d.f==="pickup"||d.f==="deliver")&&S.draft){S.draft[d.f]=t.value;delete S.draft.errs[d.f];render();return;}
   seeTimes(t);
   if(d.part!=null&&S.draft){S.draft.items[+d.part].sku=t.value;delete S.draft.errs.items;render();}
   if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;if(S.dd.err){S.dd.err=null;render();}else{renderGuide();save();}}
