@@ -2,7 +2,7 @@
 
 An order-to-delivery portal for same-day spare parts, designed by Jordan Chang and built with AI.
 
-**Try it:** https://jtodac23.github.io/fulfilment-portal-demo/
+**Try it:** https://jordan-cjh.github.io/fulfilment-portal-demo/
 
 ## What it does
 
