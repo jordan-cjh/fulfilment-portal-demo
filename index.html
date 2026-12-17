@@ -399,8 +399,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius
 .tl .e.next .t{font-weight:600;color:var(--ink-3);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
 .tl .e.next .tk i{background:var(--surface);border:2px dashed var(--rule-2);box-shadow:none}
 .tl .e.next .b b{font-weight:500;color:var(--ink-3);font-style:italic}
-.dtp{display:grid;grid-template-columns:1.25fr 1fr;gap:6px}
-.dtp select:disabled{background:var(--surface-2);color:var(--ink-3)}
+.fmsg.fadj{color:var(--warn);font-weight:500;font-size:.76rem}
 #steps{scroll-margin-top:20px}
 .qn{flex:0 0 4.6rem;text-align:right}
 .itemrow.ihead{font-size:.76rem;font-weight:600;color:var(--ink-3);padding-top:8px;padding-bottom:6px}
@@ -890,12 +889,12 @@ function clientOrders(){
 function newDraft(){
   const t=Math.ceil(now()/(5*MIN))*5*MIN;
   return {pickup:"",deliver:"",pickupBy:"",deliverBy:"",priority:"",
-    technician:"Aisyah Rahman",phone:"123456789",notes:"",items:[{sku:"",qty:1}],errs:{},touched:{},tried:false,dt:{}};
+    technician:"Aisyah Rahman",phone:"123456789",notes:"",items:[{sku:"",qty:1}],errs:{},touched:{},tried:false,adj:{}};
 }
 function fld(key,label,ctl,opt){
   opt=opt||{};const e=S.draft.errs[key];
   return '<div class="field'+(e?" bad":"")+'" data-k="'+key+'" data-hint="'+esc(opt.hint||"")+'"'+(opt.why?' data-why="'+opt.why+'"':"")+'><label for="f-'+key+'">'+label+(opt.req?' <span class="req">*</span>':"")+"</label>"+ctl+
-    '<span class="fmsg '+(e?"ferr":"fhint")+'" aria-live="polite">'+esc(e||opt.hint||"")+"</span></div>";
+    '<span class="fmsg '+(e?"ferr":(S.draft.adj||{})[key]?"fadj":"fhint")+'" aria-live="polite">'+esc(e||(S.draft.adj||{})[key]||opt.hint||"")+"</span></div>";
 }
 /* One set of rules, used live as each field is filled in and again on submit. */
 function vOrder(d){
@@ -929,30 +928,18 @@ function liveCheck(){
 function patchErrs(){
   const d=S.draft;if(!d)return;
   document.querySelectorAll("#main .field[data-k]").forEach(w=>{
-    const e=d.errs[w.dataset.k],m=w.querySelector(".fmsg");
+    const e=d.errs[w.dataset.k],a=(d.adj||{})[w.dataset.k],m=w.querySelector(".fmsg");
     w.classList.toggle("bad",!!e);
-    if(m){m.className="fmsg "+(e?"ferr":"fhint");m.textContent=e||w.dataset.hint||"";}
+    if(m){m.className="fmsg "+(e?"ferr":a?"fadj":"fhint");m.textContent=e||a||w.dataset.hint||"";}
   });
+  const db=$("#f-deliverBy");if(db)db.min=minDeliver(d);
   const n=Object.keys(d.errs).length,fe=$("#formerr");
   if(fe){fe.hidden=!(d.tried&&n);fe.textContent="Fix the highlighted field"+(n>1?"s":"")+" to submit.";}
   save();
 }
 const minTime=()=>toInput(Math.ceil(now()/(5*MIN))*5*MIN);
-/* Deadlines are two plain dropdowns, Date then Time, so a choice is made in one click with nothing left to confirm.
-   Only times still ahead are offered, and Deliver by only offers times after Pick up by. */
-function dtPick(k,after){
-  const d=S.draft,p=(d.dt||{}),dv=p[k+"D"]||"",tv=p[k+"T"]||"",today=toInput(now()).slice(0,10);
-  const days=[];for(let i=0;i<7;i++){const m=now()+i*1440*MIN,v=toInput(m).slice(0,10);
-    days.push([v,(i===0?"Today, ":i===1?"Tomorrow, ":new Date(m).toLocaleDateString("en-GB",{weekday:"short"})+" ")+new Date(m).toLocaleDateString("en-GB",{day:"numeric",month:"short"})]);}
-  const floor=Math.max(now(),after||0),fv=toInput(floor);
-  /* Times that can't be used are shown greyed out, like past dates in a calendar. Only the last 3 hours of them are listed, so the list opens near the usable times. */
-  const all=[];for(let h=0;h<24;h++)for(let m=0;m<60;m+=15){const v=pad2(h)+":"+pad2(m);all.push([v,!dv||dv+"T"+v>fv]);}
-  let fi=all.findIndex(x=>x[1]);if(fi<0)fi=all.length;
-  const slots=all.filter((x,i)=>i>=fi-12||x[0]===tv);
-  const ds=days.filter(x=>x[0]>=fv.slice(0,10)||x[0]===dv);
-  return '<div class="dtp"><select id="f-'+k+'" data-dt="'+k+'|D" aria-label="Date"><option value="">Select a date…</option>'+ds.map(x=>'<option value="'+x[0]+'"'+(x[0]===dv?" selected":"")+">"+esc(x[1])+"</option>").join("")+"</select>"+
-    '<select data-dt="'+k+'|T" aria-label="Time"'+(dv?"":" disabled")+'><option value="">'+(dv?"Select a time…":"Time")+"</option>"+(dv?slots.map(x=>'<option'+(x[0]===tv?" selected":"")+(x[1]?"":" disabled")+">"+x[0]+"</option>").join("")+(fi>=all.length?'<option disabled>No times left on this day</option>':""):"")+"</select></div>";
-}
+/* The picker greys out past dates but can't grey out times, so a time outside the rules snaps to the earliest allowed one. */
+const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+15*MIN):"";return p>m?p:m;};
 function newForm(){
   if(!S.draft)S.draft=newDraft();
   const d=S.draft,sel=(k,list,ph)=>'<select id="f-'+k+'" data-f="'+k+'"><option value="">'+ph+"</option>"+list.map(x=>"<option"+(x===d[k]?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
@@ -963,8 +950,8 @@ function newForm(){
    '<div class="g2">'+fld("pickup","Collect from",sel("pickup",DEPOTS,"Select a warehouse…"),{req:1})+fld("deliver","Deliver to",sel("deliver",SITES,"Select a job site…"),{req:1})+"</div>"+
    '<div class="sechead" data-why="deadlines"><b>Deadlines</b><span>Kuala Lumpur time. Both are tracked; delivery is measured from collection.</span></div>'+
    '<div class="g3">'+
-     fld("pickupBy","Pick up by",dtPick("pickupBy"),{req:1,hint:"Collected from the warehouse by"})+
-     fld("deliverBy","Deliver by",dtPick("deliverBy",fromInput(d.pickupBy)),{req:1,hint:"On site with the technician by"})+
+     fld("pickupBy","Pick up by",'<input type="datetime-local" id="f-pickupBy" data-f="pickupBy" min="'+minTime()+'" step="300" value="'+esc(d.pickupBy)+'">',{req:1,hint:"Collected from the warehouse by"})+
+     fld("deliverBy","Deliver by",'<input type="datetime-local" id="f-deliverBy" data-f="deliverBy" min="'+minDeliver(d)+'" step="300" value="'+esc(d.deliverBy)+'">',{req:1,hint:"On site with the technician by"})+
      '<div class="field'+(d.errs.priority?" bad":"")+'" data-why="pri"><span class="flabel">Priority <span class="req">*</span></span><div class="seg'+(d.errs.priority?" bad":"")+'"><button type="button" data-pri="NORMAL" aria-pressed="'+(d.priority==="NORMAL")+'">Normal</button><button type="button" data-pri="URGENT" aria-pressed="'+(d.priority==="URGENT")+'">Urgent</button></div>'+
        (d.errs.priority?'<span class="ferr">'+esc(d.errs.priority)+"</span>":'<span class="fhint">'+(d.priority==="URGENT"?"Jumps the queue. Use for a stopped lift.":d.priority==="NORMAL"?"Worked to your deadlines.":"Choose one.")+"</span>")+"</div>"+
    "</div>"+
@@ -1343,18 +1330,14 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
-  if(d.dt&&S.draft){
-    const dr=S.draft,[k,part]=d.dt.split("|");dr.dt=dr.dt||{};dr.touched=dr.touched||{};
-    dr.dt[k+part]=t.value;if(part==="D"&&!t.value)dr.dt[k+"T"]="";
-    dr[k]=dr.dt[k+"D"]&&dr.dt[k+"T"]?dr.dt[k+"D"]+"T"+dr.dt[k+"T"]:"";
-    if(dr[k])dr.touched[k]=1;
-    if(k==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
-    liveCheck();render();
-    const nx=part==="D"&&t.value&&!dr.dt[k+"T"]?$('[data-dt="'+k+'|T"]'):$('[data-dt="'+d.dt+'"]');if(nx)nx.focus();
-    return;
-  }
   if(d.f&&S.draft){
-    const dr=S.draft;dr.touched=dr.touched||{};dr[d.f]=t.value;dr.touched[d.f]=1;
+    const dr=S.draft;dr.touched=dr.touched||{};dr.adj=dr.adj||{};
+    if((d.f==="pickupBy"||d.f==="deliverBy")&&t.value){
+      const lo=d.f==="pickupBy"?minTime():minDeliver(dr);
+      if(t.value<lo){t.value=lo;dr.adj[d.f]=d.f==="pickupBy"?"That time has passed. Set to "+fmtDT(fromInput(lo))+".":"Set to "+fmtDT(fromInput(lo))+", after Pick up by.";}
+      else delete dr.adj[d.f];
+    }
+    dr[d.f]=t.value;dr.touched[d.f]=1;
     if(d.f==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
     liveCheck();patchErrs();renderGuide();return;
   }
