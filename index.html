@@ -88,7 +88,7 @@ a{color:var(--accent)}
 .steps button.done:disabled{opacity:1;cursor:default}
 
 .appwrap{padding-block:22px 40px}
-.app{border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-3);border:1px solid var(--rule-2);scroll-margin-top:12px}
+.app{border-radius:12px;overflow:hidden;overflow:clip;background:var(--surface);box-shadow:var(--sh-3);border:1px solid var(--rule-2);scroll-margin-top:12px}
 .chrome{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--surface-3);border-bottom:1px solid var(--rule)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--rule-2)}
 .urlbar{flex:1;max-width:30rem;margin:0 auto;background:var(--surface);border:1px solid var(--rule-2);border-radius:99px;padding:3px 12px;font-family:var(--mono);font-size:.74rem;color:var(--ink-3);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -110,11 +110,22 @@ a{color:var(--accent)}
 .rgroup .org{display:flex;align-items:center;padding:0 10px;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap}
 .rgroup.client .org{background:var(--accent)}
 .rgroup.lgx .org{background:var(--lgx)}
+.rgroup:not(.on) .org{background:var(--surface-3);color:var(--ink-3)}
 .rgroup button{appearance:none;border:0;border-left:1px solid var(--rule);background:transparent;cursor:pointer;padding:8px 13px;font-family:var(--body);font-size:.85rem;color:var(--ink-2);white-space:nowrap}
 .rgroup button:hover{background:var(--surface-2);color:var(--ink)}
 .rgroup button[aria-current="true"]{color:var(--ink);font-weight:600;background:var(--surface-2);box-shadow:inset 0 -3px 0 var(--ink)}
 .rgroup button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
+.appnav{position:sticky;top:0;z-index:30;border-top:4px solid var(--accent);box-shadow:0 8px 16px -14px rgba(13,18,25,.5)}
+.appnav.lgx{border-top-color:var(--lgx)}
+.rnow{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink-2);white-space:nowrap}
+.rnow .vb{font-size:.72rem}
+.vb{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:#fff;background:var(--accent);white-space:nowrap}
+.vb.lgx{background:var(--lgx)}
+.ch .vb{margin-left:auto}
+.rgroup.client button[aria-current="true"]{background:var(--accent);color:#fff;box-shadow:none}
+.rgroup.lgx button[aria-current="true"]{background:var(--lgx);color:#fff;box-shadow:none}
+@media(max-width:700px){.rsl,.rnow{display:none}.roleswitch{padding:8px 12px;gap:8px}.rgroup button{padding:7px 10px}}
 .tabstrip{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--rule);background:var(--surface);overflow-x:auto}
 .tabstrip button{appearance:none;border:0;background:transparent;cursor:pointer;padding:11px 12px;font-family:var(--body);font-size:.89rem;color:var(--ink-2);border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px;white-space:nowrap}
 .tabstrip button:hover{color:var(--ink)}
@@ -210,17 +221,38 @@ a{color:var(--accent)}
 .partrow input{width:70px;font-family:var(--mono);padding:8px;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink)}
 .formerr{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:7px;padding:8px 12px;font-size:.86rem}
 
-.device{width:330px;max-width:100%;margin:0 auto;border:9px solid #1d232c;border-radius:32px;background:#1d232c;box-shadow:var(--sh-2)}
-.device .nub{height:18px;display:grid;place-items:center}
-.device .nub i{display:block;width:72px;height:4px;border-radius:99px;background:rgba(255,255,255,.3)}
-.device .scr{background:var(--page);border-radius:24px;overflow:hidden}
-.device .empty{padding:60px 20px}
-.dtop{padding:11px 14px;background:var(--lgx);color:#fff}
-.dtop .r1{font-family:var(--mono);font-size:.71rem;opacity:.9;display:flex;gap:8px;align-items:center}
-.dtop .r1 .pill{font-size:.64rem;padding:1px 6px;background:#fff;color:var(--brand)}
-.dtop .r2{font-weight:600;font-size:1rem;line-height:1.2;margin-top:2px}
-.dbody{padding:12px 14px}
-.route{display:grid;gap:0;margin-bottom:10px;background:var(--surface);border:1px solid var(--rule);border-radius:9px;padding:4px 12px}
+.device{width:344px;max-width:100%;margin:0 auto;padding:10px;border-radius:46px;background:#1b2129;box-shadow:var(--sh-3),inset 0 0 0 2px #2d3540}
+.device .scr{height:660px;max-height:calc(100vh - 40px);min-height:540px;display:flex;flex-direction:column;background:var(--page);border-radius:36px;overflow:hidden}
+.sbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:11px 24px 4px;background:var(--lgx);color:#fff;font-size:.76rem;font-weight:600;font-variant-numeric:tabular-nums}
+.sbar .isl{width:88px;height:24px;border-radius:99px;background:#1b2129}
+.sbar .ic{display:flex;gap:5px;align-items:center}
+.sbar svg{width:16px;height:11px;display:block}
+.dtop{flex:none;padding:8px 18px 14px;background:var(--lgx);color:#fff}
+.dtop .r1{font-family:var(--mono);font-size:.71rem;opacity:.85;display:flex;gap:8px;align-items:center}
+.dtop .r1 .pill{font-size:.62rem;padding:1px 7px;background:#fff;color:var(--brand);font-weight:600}
+.dtop .r2{font-family:var(--display);font-weight:700;font-size:1.22rem;line-height:1.2;margin-top:3px;letter-spacing:-.01em}
+.dbody{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 18px;scrollbar-width:none;overscroll-behavior:contain}
+.dbody::-webkit-scrollbar{display:none}
+.dfoot{flex:none;padding:10px 14px 6px;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -10px 20px -16px rgba(13,18,25,.4)}
+.dfoot .err{margin:0 0 9px}
+.dfoot .acts{display:flex;gap:8px}
+.dfoot .acts .btn{padding-block:12px;border-radius:12px;font-size:.95rem}
+.dfoot .acts .btn.primary{flex:1}
+.homebar{flex:none;height:20px;display:grid;place-items:center;background:var(--surface)}
+.homebar i{display:block;width:118px;height:5px;border-radius:99px;background:var(--ink);opacity:.85}
+.dempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 22px 40px;background:var(--surface)}
+.dempty .ico{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);color:var(--ink-3);margin-bottom:16px}
+.dempty .ico svg{width:34px;height:34px}
+.dempty .ico.ok{background:var(--ok-soft);color:var(--ok)}
+.dempty h4{font-family:var(--display);font-size:1.2rem;margin-bottom:4px}
+.dempty p{font-size:.88rem;color:var(--ink-2);line-height:1.45;max-width:16rem}
+.dempty .btn{margin-top:16px}
+.dsum{width:100%;margin:18px 0 14px;border:1px solid var(--rule);border-radius:14px;padding:2px 14px;text-align:left;background:var(--page)}
+.dsum div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:.84rem}
+.dsum div+div{border-top:1px solid var(--rule)}
+.dsum span{color:var(--ink-3)}
+.dsum b{font-weight:600;text-align:right}
+.route{display:grid;gap:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:4px 14px}
 .route>div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:7px 0;align-items:start}
 .route>div+div{border-top:1px dashed var(--rule-2)}
 .route .pt{grid-row:1/3;width:10px;height:10px;border-radius:50%;margin-top:5px;border:2px solid var(--lgx)}
@@ -228,17 +260,19 @@ a{color:var(--accent)}
 .route .lbl{font-size:.7rem;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .route b{font-size:.88rem;font-weight:600;line-height:1.3;display:block}
 .route .by{font-size:.78rem;color:var(--ink-2)}
-.dprog{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
-.dprog div{font-size:.68rem;color:var(--ink-3);text-align:center}
-.dprog div::before{content:"";display:block;height:4px;border-radius:99px;background:var(--surface-3);margin-bottom:3px}
-.dprog div.on::before{background:var(--ok)}
-.dprog div.now{color:var(--ink);font-weight:600}
-.dprog div.now::before{background:var(--lgx)}
-.contact{font-size:.8rem;color:var(--ink-2);margin-bottom:10px;line-height:1.45}
+.dprog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:12px}
+.dprog div{font-size:.68rem;color:rgba(255,255,255,.6);text-align:left}
+.dprog div::before{content:"";display:block;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin-bottom:4px}
+.dprog div.on{color:rgba(255,255,255,.85)}
+.dprog div.on::before{background:rgba(255,255,255,.85)}
+.dprog div.now{color:#fff;font-weight:600}
+.dprog div.now::before{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.route .contact{display:block;font-size:.8rem;color:var(--ink-2);margin:0;padding:9px 0 6px;border-top:1px dashed var(--rule-2);line-height:1.45}
+.route .contact b{display:inline;font-size:inherit;color:var(--ink)}
 .contact b{color:var(--ink);font-weight:600}
-.dsec{border-top:1px solid var(--rule);padding-top:11px;margin-top:4px}
+.dsec{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-top:10px}
 .dlabel{font-size:.72rem;font-weight:600;color:var(--ink-3);letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px}
-.photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1.5px dashed var(--rule-2);border-radius:9px;background:var(--surface);font-family:var(--body);font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer}
+.photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px dashed var(--rule-2);border-radius:10px;background:var(--surface-2);font-family:var(--body);font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer}
 .photo svg{width:18px;height:18px}
 .thumbrow{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--ok);background:var(--ok-soft);border-radius:9px;padding:8px 10px}
 .thumb{width:44px;height:34px;border-radius:5px;flex:0 0 auto;background:linear-gradient(135deg,#9aa9b8,#5d6d7e);display:grid;place-items:center;color:#fff}
@@ -249,6 +283,7 @@ a{color:var(--accent)}
 .itemrow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.88rem}
 .itemrow:last-child{border-bottom:0}
 .part{padding:8px 0;border-bottom:1px solid var(--rule)}
+.part:last-child{border-bottom:0;padding-bottom:0}
 .part:last-child{border-bottom:0}
 .part .top{display:flex;align-items:center;gap:8px;font-size:.86rem}
 .part .nm{flex:1;min-width:0;line-height:1.25}
@@ -266,6 +301,7 @@ a{color:var(--accent)}
 .err::before{content:"!";flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:.7rem;font-weight:700;margin-top:1px}
 canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius:8px;background:var(--surface);touch-action:none;display:block}
 .sigwrap{border-radius:8px}
+.sigimg{display:block;width:100%;height:96px;object-fit:contain;margin-top:8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
 .jobtabs{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap}
 .jobtabs button{font-family:var(--mono);font-size:.72rem;border:1px solid var(--rule-2);background:var(--surface);border-radius:99px;padding:2px 9px;cursor:pointer}
 .jobtabs button[aria-current="true"]{background:var(--lgx);color:#fff;border-color:var(--lgx)}
@@ -344,8 +380,10 @@ footer b{color:var(--ink-2);font-weight:600}
         <span class="notesw"><button class="switch" id="noteToggle" aria-pressed="false" aria-label="Design notes"></button>Design notes</span>
         <span class="userchip"><span class="av" id="av"></span><span><span class="nm" id="nm"></span><span class="rl" id="rl"></span></span></span>
       </div>
-      <div class="roleswitch" id="roleswitch"></div>
-      <div class="tabstrip" id="tabstrip"></div>
+      <div class="appnav" id="appnav">
+        <div class="roleswitch" id="roleswitch"></div>
+        <div class="tabstrip" id="tabstrip"></div>
+      </div>
       <div class="main" id="main"></div>
     </div>
     <p class="below">Demo data only. Nothing leaves your browser. Switch on <b>Design notes</b> to see why key screens work the way they do. <button class="btn sm ghost" id="resetBtn">Reset demo</button></p>
@@ -441,6 +479,8 @@ let flashT;
 function flash(m){S.flash=m;clearTimeout(flashT);flashT=setTimeout(()=>{S.flash=null;render();},5000);}
 
 const closed=o=>o.status==="COMPLETED";
+/* Which side's screen this is. Shown wherever the two sides see the same thing differently. */
+const vbadge=lgx=>'<span class="vb'+(lgx?" lgx":"")+'">'+(lgx?"Logistics view":"Client view")+"</span>";
 const late=o=>!closed(o)&&now()>o.dueAt;
 const mn=(a,b)=>(a==null||b==null)?null:(b-a)/MIN;
 const durs=o=>({toOffer:mn(o.createdAt,o.offeredAt),toAccept:mn(o.offeredAt,o.acceptedAt),toPickup:mn(o.acceptedAt,o.pickedAt),inTransit:mn(o.pickedAt,o.deliveredAt),toClose:mn(o.deliveredAt,o.closedAt),total:mn(o.createdAt,o.closedAt)});
@@ -592,6 +632,7 @@ function navCount(k){
   if(k==="activity")n=DB.orders.reduce((a,o)=>a+o.events.length,0);
   return n==null?"":'<span class="cnt">'+n+"</span>";
 }
+let PK=null;
 function render(){
   const me=roleOf(S.role),nav=NAV[S.role];
   if(!S.tab||!nav.some(n=>n[0]===S.tab))S.tab=nav[0][0];
@@ -602,10 +643,14 @@ function render(){
   $("#urlbar").textContent="fulfilment.example.com/"+(S.role==="driver"?"driver":op?"orders/"+op.ref:({new:"orders/new",orders:"orders",overview:"overview",board:"board",activity:"activity"})[S.tab]);
   renderGuide();
   $("#roleswitch").innerHTML='<span class="rsl">Viewing as</span>'+["client","lgx"].map(org=>
-    '<span class="rgroup '+org+'"><span class="org">'+ORGS[org]+"</span>"+
-    ROLES.filter(r=>r.org===org).map(r=>'<button data-role="'+r.key+'" aria-current="'+(r.key===S.role)+'">'+esc(r.label)+"</button>").join("")+"</span>").join("");
+    '<span class="rgroup '+org+(me.org===org?" on":"")+'"><span class="org">'+ORGS[org]+"</span>"+
+    ROLES.filter(r=>r.org===org).map(r=>'<button data-role="'+r.key+'" aria-current="'+(r.key===S.role)+'">'+esc(r.label)+"</button>").join("")+"</span>").join("")+
+    '<span class="rnow">You are <b>'+esc(me.name)+"</b>"+vbadge(me.org==="lgx")+"</span>";
+  $("#appnav").className="appnav"+(me.org==="lgx"?" lgx":"");
   $("#tabstrip").innerHTML=nav.map(n=>'<button data-tab="'+n[0]+'" aria-current="'+(n[0]===S.tab&&!S.open)+'">'+n[2]+esc(n[1])+navCount(n[0])+"</button>").join("");
+  const pb=$("#phone .dbody"),pk=S.role+"|"+S.djob+"|"+(S.djob&&O(S.djob)?O(S.djob).status:""),keep=pb&&PK===pk?pb.scrollTop:0;
   $("#main").innerHTML=(S.flash?'<div class="note info">'+esc(S.flash)+"</div>":"")+(op?orderView(op):tabView());
+  const nb=$("#phone .dbody");if(nb)nb.scrollTop=keep;PK=pk;
   wirePad();decorate();tug();save();
 }
 function renderGuide(){
@@ -800,56 +845,68 @@ function ddFor(o){
     S.dd={oid:o.id,st:o.status,qty:o.items.map(i=>expQ(o,i)),reason:o.items.map(()=>""),photo:null,signer:o.technician,sig:null,err:null,declining:false,dreason:""};
   return S.dd;
 }
-const phone=inner=>'<div class="device" id="phone"><div class="nub"><i></i></div><div class="scr">'+inner+"</div></div>";
+const SBAR='<div class="sbar"><span>TIME</span><span class="isl"></span><span class="ic"><svg viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.3" y="5" width="3" height="6" rx="1"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/><rect x="12.9" y="0" width="3" height="11" rx="1"/></svg><svg viewBox="0 0 22 11" style="width:22px"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="currentColor" opacity=".6"/><rect x="2" y="2" width="13" height="7" rx="1.6" fill="currentColor"/><rect x="19.6" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".6"/></svg></span></div>';
+/* A real phone shape: status bar, header, scrolling body, action bar pinned to the bottom. */
+const phone=(top,body,foot)=>'<div class="device" id="phone"><div class="scr">'+SBAR.replace("TIME",fmtT(now()))+top+body+(foot?'<div class="dfoot">'+foot+"</div>":"")+'<div class="homebar"><i></i></div></div></div>';
 function driverJobs(){
   const js=driverJobsList(),f=focusOrder();
   if(!js.length){
-    const msg=f&&closed(f)&&f.driver&&f.driver.code==="DRV-005"
-      ? '<div style="font-size:2rem;color:var(--ok)">✓</div><b style="color:var(--ink)">Job closed</b><br>'+esc(f.ref)+" is delivered and sealed.<br>No more jobs today."
-      : "<b style=\"color:var(--ink)\">No jobs yet</b><br>When the control tower offers Arun a job, it shows up here."+(f&&f.status==="PENDING"?'<br><button class="btn sm" data-step="1">Go to the control tower</button>':"");
-    return phone('<div class="empty">'+msg+"</div>");
+    const top='<div class="dtop"><div class="r1">Arun Maniam · DRV-005</div><div class="r2">My jobs</div></div>';
+    if(f&&closed(f)&&f.driver&&f.driver.code==="DRV-005"){
+      const n=f.items.reduce((a,i)=>a+(i.delivered||0),0),q=f.items.reduce((a,i)=>a+i.qty,0);
+      return phone(top,'<div class="dempty"><span class="ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+
+        "<h4>Job closed</h4><p>Delivered, signed for and sealed. Both sides now see the same record.</p>"+
+        '<div class="dsum"><div><span>Order</span><b class="mono">'+esc(f.ref)+"</b></div><div><span>Delivered</span><b>"+fmtT(f.deliveredAt)+" · "+(f.deliveredAt<=f.dueAt?"on time":"late")+"</b></div><div><span>Signed by</span><b>"+esc(f.signedBy)+"</b></div><div><span>Parts</span><b>"+n+" of "+q+"</b></div></div>"+
+        '<p style="font-size:.8rem;color:var(--ink-3)">No more jobs today.</p></div>');
+    }
+    return phone(top,'<div class="dempty"><span class="ico">'+SVG.van+"</span><h4>No jobs yet</h4><p>When the control tower offers Arun a job, it shows up here.</p>"+
+      (f&&f.status==="PENDING"?'<button class="btn" data-step="1">Go to the control tower</button>':"")+"</div>");
   }
   const cur=js.find(o=>o.id===S.djob)||js.find(o=>o.id===S.focus)||js[0];S.djob=cur.id;
-  return phone((js.length>1?'<div class="jobtabs">'+js.map(o=>'<button data-dj="'+o.id+'" aria-current="'+(o.id===cur.id)+'">'+esc(o.ref.slice(-4))+"</button>").join("")+"</div>":"")+job(cur));
+  const j=job(cur);
+  return phone(j.top,'<div class="dbody">'+(js.length>1?'<div class="jobtabs" style="padding:0 0 10px">'+js.map(o=>'<button data-dj="'+o.id+'" aria-current="'+(o.id===cur.id)+'">'+esc(o.ref.slice(-4))+"</button>").join("")+"</div>":"")+j.body+"</div>",j.foot);
 }
 function job(o){
   const dd=ddFor(o),st=o.status;
   const head={OFFERED:"New job offer",ACCEPTED:"Go to pickup",PICKED_UP:"Go to drop-off",DELIVERED:"Close the job"}[st];
   const prog=[["Accept",o.acceptedAt],["Collect",o.pickedAt],["Deliver",o.deliveredAt],["Close",o.closedAt]];
   const cur=prog.findIndex(x=>!x[1]);
-  let h='<div class="dtop"><div class="r1">'+esc(o.ref)+(o.priority==="URGENT"?'<span class="pill">URGENT</span>':"")+'</div><div class="r2">'+head+"</div></div><div class=\"dbody\">"+
-    '<div class="dprog">'+prog.map((x,i)=>'<div class="'+(x[1]?"on":i===cur?"now":"")+'">'+x[0]+"</div>").join("")+"</div>"+
-    '<div class="route"><div><span class="pt"></span><span class="lbl">Pick up · by '+fmtT(o.pickupBy)+"</span><b>"+esc(o.pickup)+'</b></div><div><span class="pt drop"></span><span class="lbl">Drop off · by '+fmtT(o.dueAt)+"</span><b>"+esc(o.deliver)+"</b></div></div>"+
-    '<div class="contact">Hand to <b>'+esc(o.technician)+"</b> · "+esc(fmtPhone(o.phone))+(o.notes?"<br>Note: "+esc(o.notes):"")+"</div>";
+  const top='<div class="dtop"><div class="r1">'+esc(o.ref)+(o.priority==="URGENT"?'<span class="pill">URGENT</span>':"")+'</div><div class="r2">'+head+"</div>"+
+    '<div class="dprog">'+prog.map((x,i)=>'<div class="'+(x[1]?"on":i===cur?"now":"")+'">'+x[0]+"</div>").join("")+"</div></div>";
+  let h='<div class="route"><div><span class="pt"></span><span class="lbl">Pick up · by '+fmtT(o.pickupBy)+"</span><b>"+esc(o.pickup)+'</b></div><div><span class="pt drop"></span><span class="lbl">Drop off · by '+fmtT(o.dueAt)+"</span><b>"+esc(o.deliver)+"</b></div>"+
+    '<span class="contact">Hand to <b>'+esc(o.technician)+"</b> · "+esc(fmtPhone(o.phone))+(o.notes?"<br>Note: "+esc(o.notes):"")+"</span></div>";
+  let f="";
+  const err=dd.err?'<div class="err" role="alert">'+esc(dd.err)+"</div>":"";
   if(st==="OFFERED"){
     h+='<div class="dsec"><p class="dlabel">Parts</p>'+o.items.map(i=>'<div class="itemrow"><span style="flex:1">'+esc(i.desc)+'</span><span class="mono">× '+i.qty+"</span></div>").join("")+"</div>";
-    if(!dd.declining)h+='<div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" style="flex:1" data-acc="'+o.id+'" data-next>Accept</button><button class="btn" data-dec>Decline</button></div>';
-    else h+='<div class="dsec" style="margin-top:10px"><p class="dlabel">Why are you declining?</p><div class="why" style="background:var(--surface-2)"><select id="dreason"><option value="">Select a reason…</option>'+R_DECLINE.map(r=>"<option"+(r===dd.dreason?" selected":"")+">"+esc(r)+"</option>").join("")+'</select></div>'+
-      (dd.err?'<div class="err" role="alert">'+esc(dd.err)+"</div>":"")+
-      '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" style="flex:1" data-decok="'+o.id+'">Decline job</button><button class="btn" data-deccancel>Back</button></div><p class="fhint" style="margin-top:6px">It goes back to the control tower to offer to someone else.</p></div>';
+    if(!dd.declining)f='<div class="acts"><button class="btn primary" data-acc="'+o.id+'" data-next>Accept job</button><button class="btn" data-dec>Decline</button></div>';
+    else{
+      h+='<div class="dsec"><p class="dlabel">Why are you declining?</p><div class="why" style="background:var(--surface-2)"><select id="dreason"><option value="">Select a reason…</option>'+R_DECLINE.map(r=>"<option"+(r===dd.dreason?" selected":"")+">"+esc(r)+"</option>").join("")+'</select></div><p class="fhint" style="margin-top:6px">It goes back to the control tower to offer to someone else.</p></div>';
+      f=err+'<div class="acts"><button class="btn primary" data-decok="'+o.id+'">Decline job</button><button class="btn" data-deccancel>Back</button></div>';
+    }
   }else if(st==="ACCEPTED"||st==="PICKED_UP"){
     const coll=st==="ACCEPTED",where=coll?"pickup":"delivery";
     const nextIs=!dd.photo?"photo":(!coll&&!dd.sig)?"sig":"go";
     h+='<div class="dsec"><p class="dlabel">1 · '+(coll?"Photo at the warehouse":"Photo at the site")+"</p>"+
       (dd.photo?'<div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>"+(coll?"Pickup":"Delivery")+" photo taken "+fmtT(dd.photo)+"<br>Time and location stamped</span><button data-unphoto>Retake</button></div>"
         :'<button class="photo" data-photo'+(nextIs==="photo"?" data-next":"")+">"+SVG.cam+"Take "+where+" photo</button>")+"</div>";
-    h+='<div class="dsec" style="margin-top:12px" data-why="count"><p class="dlabel">2 · '+(coll?"Check the parts":"Hand over the parts")+"</p>"+(coll?"":'<p class="fhint" style="margin:-3px 0 2px">Counted against what you collected.</p>')+o.items.map((i,x)=>{
+    h+='<div class="dsec" data-why="count"><p class="dlabel">2 · '+(coll?"Check the parts":"Hand over the parts")+"</p>"+(coll?"":'<p class="fhint" style="margin:-3px 0 2px">Counted against what you collected.</p>')+o.items.map((i,x)=>{
       const ex=expQ(o,i),q=dd.qty[x],off=q!==ex;
       let why="";
       if(q<ex)why='<div class="why"><label for="rs'+x+'">'+(ex-q)+" fewer than "+(coll?"ordered":"collected")+". What happened?</label><select id=\"rs"+x+'" data-rsn="'+x+'"><option value="">Select a reason…</option>'+(coll?R_PICK:R_DROP).map(r=>"<option"+(r===dd.reason[x]?" selected":"")+">"+esc(r)+"</option>").join("")+"</select></div>";
       else if(q>ex)why='<div class="why"><p>'+(coll?"Only "+ex+" ordered. Extra can't be recorded; the control tower has to amend the order first.":"You collected "+ex+". More can't be delivered than was picked up.")+"</p></div>";
       return '<div class="part"><div class="top"><span class="nm">'+esc(i.desc)+"<small>"+esc(i.sku)+'</small></span><span class="stepper'+(off?" off":"")+'"><button data-qm="'+x+'" aria-label="Less">−</button><b>'+q+'</b><button data-qp="'+x+'" aria-label="More">+</button></span><span class="of">of '+ex+"</span></div>"+why+"</div>";
     }).join("")+"</div>";
-    if(!coll)h+='<div class="dsec" style="margin-top:12px" data-why="sign"><p class="dlabel">3 · Signature</p><div class="field" style="margin-bottom:7px"><input id="sn" placeholder="Name of the person receiving" value="'+esc(dd.signer)+'" aria-label="Received by"></div>'+
+    if(!coll)h+='<div class="dsec" data-why="sign"><p class="dlabel">3 · Signature</p><div class="field" style="margin-bottom:7px"><input id="sn" placeholder="Name of the person receiving" value="'+esc(dd.signer)+'" aria-label="Received by"></div>'+
       '<div class="sigwrap"'+(nextIs==="sig"?" data-next":"")+'><canvas class="sig" id="sp" width="560" height="220" aria-label="Signature pad"></canvas></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="fhint">'+(dd.sig?"Signed ✓":"Sign with your mouse or finger")+'</span><button class="btn sm ghost" id="sc">Clear</button></div></div>';
-    h+=(dd.err?'<div class="err" role="alert">'+esc(dd.err)+"</div>":"")+
-      '<div style="margin-top:12px"><button class="btn primary" style="width:100%" data-cp="'+o.id+'"'+(nextIs==="go"?" data-next":"")+">"+(coll?"Confirm collection":"Confirm delivery")+"</button></div>";
+    f=err+'<div class="acts"><button class="btn primary" data-cp="'+o.id+'"'+(nextIs==="go"?" data-next":"")+">"+(coll?"Confirm collection":"Confirm delivery")+"</button></div>";
   }else if(st==="DELIVERED"){
-    h+='<div class="dsec"><div class="thumbrow"><span class="thumb">✓</span><span>Delivered and signed for by <b>'+esc(o.signedBy)+"</b> at "+fmtT(o.signedAt)+'</span></div><p class="fhint" style="margin:8px 0 0">Closing the job seals the record for both sides.</p>'+
-      '<div style="margin-top:12px"><button class="btn primary" style="width:100%" data-cp4="'+o.id+'" data-next>Close the job</button></div></div>';
+    h+='<div class="dsec"><p class="dlabel">Proof of delivery</p><div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>Photo taken at the site · "+fmtT(o.deliveredAt)+"</span></div>"+
+      (o.signature?'<img class="sigimg" src="'+o.signature+'" alt="Signature">':"")+'<p class="fhint" style="margin:6px 0 0">Signed for by <b>'+esc(o.signedBy)+"</b> at "+fmtT(o.signedAt)+'</p></div><p class="fhint" style="margin:10px 4px 0">Closing the job seals the record for both sides.</p>';
+    f='<div class="acts"><button class="btn primary" data-cp4="'+o.id+'" data-next>Close the job</button></div>';
   }
-  return h+"</div>";
+  return {top:top,body:h,foot:f};
 }
 function confirmStep(o){
   const dd=S.dd,coll=o.status==="ACCEPTED";let e=null;
@@ -898,7 +955,7 @@ function orderView(o){
   h+='<div class="card"><div class="ch">Order</div>'+r2("Collect from",o.pickup)+r2("Pick up by",fmtDT(o.pickupBy))+r2("Deliver to",o.deliver)+r2("Deliver by",fmtDT(o.dueAt))+
     r2("Technician",o.technician+" · "+fmtPhone(o.phone))+(o.notes?r2("Notes",o.notes):"")+r2("Ordered by",o.raisedByName+", "+fmtT(o.createdAt))+
     r2("Driver",o.driver?(T?o.driver.name+" ("+o.driver.code+")":"Assigned by the logistics team"):"Not assigned yet")+"</div>";
-  h+='<div class="card" data-why="time"><div class="ch">'+(T?"Where the time went":"How long it took")+'</div><div style="padding:14px">';
+  h+='<div class="card" data-why="time"><div class="ch">'+(T?"Where the time went":"How long it took")+vbadge(T)+'</div><div style="padding:14px">';
   if(!has.length)h+='<p class="muted" style="font-size:.91rem">Nothing to measure yet. The clock starts when a driver is offered the job.</p>';
   else{
     const inWin=o.deliveredAt?(o.deliveredAt<=o.dueAt?'<span style="color:var(--ok)">, on time</span>':'<span style="color:var(--bad)">, late</span>'):"";
@@ -924,7 +981,7 @@ function orderView(o){
       (o.signedAt?'<figure><div class="sg"><img src="'+esc(o.signature)+'" alt="Signature"></div>Signed by '+esc(o.signedBy)+" · "+fmtT(o.signedAt)+"</figure>":"")+
       "</div></div>";
   }
-  h+='<div class="card wide"'+(T?"":' data-why="redact"')+'><div class="ch">Timeline<span class="r">'+(T?"internal view":"as the client sees it")+'</span></div><div style="padding:6px 14px"><div class="tl">'+
+  h+='<div class="card wide"'+(T?"":' data-why="redact"')+'><div class="ch">Timeline'+vbadge(T)+'</div><div style="padding:6px 14px"><div class="tl">'+
     o.events.slice().sort((a,b)=>a.at-b.at).map(e=>{
       const red=!T&&e.side==="lgx",who=red?"Logistics team":e.who,note=red?scrub(e.note):e.note;
       return '<div class="e"><span class="t">'+fmtT(e.at)+'</span><span>'+esc(note)+'<br><span class="w">'+esc(who)+"</span></span></div>";
