@@ -138,6 +138,35 @@ a{color:var(--accent)}
 @keyframes tug{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.55)}50%{box-shadow:0 0 0 7px rgba(29,78,216,0)}}
 .tug{animation:tug 1.9s ease-out infinite}
 @media(prefers-reduced-motion:reduce){.tug{animation:none;outline:2px solid var(--accent);outline-offset:2px}}
+/* Motion with a job to do: confirm, show progress, focus. Off for reduced motion. */
+.btn.busy{position:relative;overflow:hidden;pointer-events:none}
+.btn.busy::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:left;animation:fill .52s cubic-bezier(.4,0,.2,1) forwards}
+.btn.busy span,.btn.hold span{position:relative}
+.btn.busy.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.busy.ok::before{display:none}
+.btn.busy.ok span{display:inline-block;animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.btn.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.hold::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.32);transform:scaleX(0);transform-origin:left;transition:transform .35s ease-out}
+.btn.hold.holding::before{transform:scaleX(1);transition:transform .9s linear}
+@keyframes pop{0%{transform:scale(.4);filter:blur(4px);opacity:0}60%{transform:scale(1.15);filter:blur(0);opacity:1}100%{transform:scale(1);opacity:1}}
+.steps button.pop .n,.gtodo li.pop::before{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+.gprev.fresh{animation:slidein .35s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateY(-5px)}}
+.guide.pulse{animation:gpulse .9s ease-out}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(11,122,90,.45)}100%{box-shadow:0 0 0 12px rgba(11,122,90,0)}}
+.thumbrow.reveal{animation:mask .55s cubic-bezier(.2,.7,.2,1)}
+.thumbrow.reveal .thumb{animation:flash .6s ease-out}
+@keyframes mask{from{clip-path:inset(0 100% 0 0 round 9px)}to{clip-path:inset(0 0 0 0 round 9px)}}
+@keyframes flash{0%{filter:brightness(3)}100%{filter:none}}
+.device.shutter .scr{animation:shut .35s ease-out}
+@keyframes shut{0%{filter:brightness(1.7)}100%{filter:none}}
+.scrim{display:none;position:fixed;inset:0;z-index:55;background:rgba(13,18,25,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#notepanel:not([hidden])+.scrim{display:block;animation:fadein .2s ease-out}
+#notepanel:not([hidden]){animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadein{from{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .detail{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:900px){.detail{grid-template-columns:1fr 1fr;align-items:start}.detail>.wide{grid-column:1/-1}}
@@ -289,7 +318,7 @@ a{color:var(--accent)}
 .part .nm{flex:1;min-width:0;line-height:1.25}
 .part .nm small{display:block;font-family:var(--mono);font-size:.7rem;color:var(--ink-3)}
 .stepper{display:flex;align-items:center;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
-.stepper button{appearance:none;border:0;background:var(--surface-2);width:28px;height:30px;font-size:1rem;cursor:pointer;color:var(--ink)}
+.stepper button{appearance:none;border:0;background:var(--surface-2);width:34px;height:34px;font-size:1rem;cursor:pointer;color:var(--ink)}
 .stepper b{min-width:28px;text-align:center;font-family:var(--mono);font-size:.88rem}
 .stepper.off{border-color:var(--warn);background:var(--warn-soft)}
 .of{font-size:.68rem;color:var(--ink-3);min-width:30px;line-height:1.15;text-align:right}
@@ -342,7 +371,9 @@ body.notes [data-why]{outline:1.5px dashed var(--accent);outline-offset:3px;bord
 .notepanel .x{position:absolute;top:12px;right:16px;background:transparent;border:0;font-size:1.5rem;color:var(--ink-3);cursor:pointer;line-height:1}
 .switch{appearance:none;width:40px;height:22px;border-radius:99px;background:var(--rule-2);position:relative;cursor:pointer;border:0;flex:0 0 auto}
 .switch[aria-pressed="true"]{background:var(--accent)}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:99px;background:#fff;transition:left .22s cubic-bezier(.3,1.3,.5,1),width .15s ease}
+.switch:active::after{width:24px}
+.switch[aria-pressed="true"]:active::after{left:14px}
 .switch[aria-pressed="true"]::after{left:20px}
 .below{font-size:.84rem;margin-top:12px;text-align:center;color:var(--ink-2)}
 footer .wrap{padding-block:26px 44px}
@@ -400,6 +431,7 @@ footer b{color:var(--ink-2);font-weight:600}
   <button class="x" id="noteClose" aria-label="Close">&times;</button>
   <div class="in" id="noteBody"></div>
 </div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
 
 <script>
 "use strict";
@@ -564,7 +596,7 @@ const STEPS=[
    done:"Parts collected and on the van."},
   {l:"Deliver",d:"Driver app",role:"driver",tab:"jobs",go:"Open Arun's phone",
    who:"Arun has arrived at the site.",
-   todo:[["Take the delivery photo",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().photo)],["Get a signature",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().sig)],["Confirm delivery",()=>st0()==="DELIVERED"],["Close the job"]],
+   todo:[["Take the delivery photo",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().photo)],["Get a signature",()=>st0()==="DELIVERED"||(dd0()&&!!dd0().sig)],["Confirm delivery",()=>st0()==="DELIVERED"],["Hold to close the job"]],
    tip:"Confirm before signing to see what the driver is told.",
    done:"Delivered, signed for and closed."},
   {l:"Record",d:"Both sides",role:"admin",tab:"overview",open:true,go:"Open the finished record",
@@ -633,6 +665,30 @@ function navCount(k){
   return n==null?"":'<span class="cnt">'+n+"</span>";
 }
 let PK=null;
+/* One-shot effects for the next render only, and what the guide showed last time. */
+let FX={},SEEN={p:null,ok:{}},BUSY=false;
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+/* Button to progress: the button fills, turns into a tick, then the app moves on. */
+function busy(btn,label,fn){
+  if(BUSY)return;
+  if(!btn||RM.matches){fn();return;}
+  BUSY=true;btn.classList.remove("tug");btn.classList.add("busy");btn.innerHTML="<span>"+label+"</span>";
+  setTimeout(()=>{btn.classList.add("ok");btn.innerHTML="<span>✓ Done</span>";},520);
+  setTimeout(()=>{BUSY=false;fn();},820);
+}
+/* Hold to confirm, for the one step that can't be undone. Let go early and it drains back. */
+function wireHold(){
+  const b=$("[data-hold]");if(!b)return;
+  const lbl=b.textContent;let t=null;
+  const start=()=>{if(t||BUSY)return;b.classList.add("holding");b.firstChild.textContent="Keep holding…";
+    t=setTimeout(()=>{t=null;BUSY=true;b.classList.remove("holding");b.classList.add("busy","ok");b.innerHTML="<span>✓ Job closed</span>";
+      setTimeout(()=>{BUSY=false;cp(O(+b.dataset.hold),"CP4");},RM.matches?0:450);},900);};
+  const stop=()=>{if(!t)return;clearTimeout(t);t=null;b.classList.remove("holding");b.firstChild.textContent=lbl;};
+  b.onpointerdown=e=>{e.preventDefault();start();};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
+  b.onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();start();}};
+  b.onkeyup=e=>{if(e.key===" "||e.key==="Enter")stop();};
+}
 function render(){
   const me=roleOf(S.role),nav=NAV[S.role];
   if(!S.tab||!nav.some(n=>n[0]===S.tab))S.tab=nav[0][0];
@@ -651,27 +707,33 @@ function render(){
   const pb=$("#phone .dbody"),pk=S.role+"|"+S.djob+"|"+(S.djob&&O(S.djob)?O(S.djob).status:""),keep=pb&&PK===pk?pb.scrollTop:0;
   $("#main").innerHTML=(S.flash?'<div class="note info">'+esc(S.flash)+"</div>":"")+(op?orderView(op):tabView());
   const nb=$("#phone .dbody");if(nb)nb.scrollTop=keep;PK=pk;
-  wirePad();decorate();tug();save();
+  if(FX.shot){const ph=$("#phone");if(ph)ph.classList.add("shutter");}
+  FX={};
+  wirePad();wireHold();decorate();tug();save();
 }
 function renderGuide(){
   const p=progress(),st=STEPS[p],nx=$("#guideNext"),o=focusOrder();
   S.step=p;
   $("#steps").innerHTML=STEPS.map((s,i)=>{
     const done=i<p||(i===4&&p===4),cur=i===p;
-    return '<button data-step="'+i+'" aria-current="'+cur+'" class="'+(done&&!cur?"done":"")+'"'+(cur?"":" disabled")+'><span class="n">'+(done&&!cur?"✓":i+1)+'</span><span class="l">'+esc(s.l)+'</span><span class="d">'+esc(s.d)+"</span></button>";
+    const pop=SEEN.p!==null&&i>=SEEN.p&&i<p;
+    return '<button data-step="'+i+'" aria-current="'+cur+'" class="'+(done&&!cur?"done":"")+(pop?" pop":"")+'"'+(cur?"":" disabled")+'><span class="n">'+(done&&!cur?"✓":i+1)+'</span><span class="l">'+esc(s.l)+'</span><span class="d">'+esc(s.d)+"</span></button>";
   }).join("");
   const declined=p===1&&o&&o.events.length&&o.events[o.events.length-1].t==="DECLINED";
   const prev=declined?"Arun declined the job. It's back on the board, so offer it again."
     :p>0?STEPS[p-1].done:null;
-  const firstOpen=st.todo.findIndex(t=>!(t[1]&&t[1]()));
+  const firstOpen=st.todo.findIndex(t=>!(t[1]&&t[1]())),moved=SEEN.p!==null&&p!==SEEN.p,okNow={};
   $("#guideText").innerHTML=
-    (prev?'<span class="gprev'+(declined?" warn":"")+'">'+(declined?"! ":"✓ ")+esc(prev)+"</span>":"")+
+    (prev?'<span class="gprev'+(declined?" warn":"")+(moved?" fresh":"")+'">'+(declined?"! ":"✓ ")+esc(prev)+"</span>":"")+
     '<span class="gwho"><span class="eyebrow">Step '+(p+1)+" of 5 · "+esc(st.l)+"</span>"+esc(st.who)+"</span>"+
     '<ol class="gtodo">'+st.todo.map((t,i)=>{
-      const ok=t[1]&&t[1]();
-      return '<li class="'+(ok?"ok":i===firstOpen?"now":"")+'">'+esc(t[0])+"</li>";
+      const ok=t[1]&&t[1](),k=p+":"+i,pop=ok&&SEEN.p===p&&!SEEN.ok[k];
+      if(ok)okNow[k]=1;
+      return '<li class="'+(ok?"ok":i===firstOpen?"now":"")+(pop?" pop":"")+'">'+esc(t[0])+"</li>";
     }).join("")+"</ol>"+
     '<span class="gtip"><b>Try:</b> '+esc(st.tip)+"</span>";
+  if(moved){const g=$("#guide");g.classList.remove("pulse");void g.offsetWidth;g.classList.add("pulse");}
+  SEEN={p:p,ok:okNow};
   const there=onStep();
   nx.hidden=there;
   if(!there)nx.textContent=st.go+" →";
@@ -793,8 +855,7 @@ function submitOrder(){
   }
   d.errs=e;
   if(Object.keys(e).length){render();return;}
-  S.draft=null;
-  createOrder({pickup:d.pickup,deliver:d.deliver,priority:d.priority,technician:d.technician.trim(),phone:d.phone,notes:d.notes.trim(),pickupBy:pu,deliverBy:de,items:items});
+  busy($("#go"),"Placing order…",()=>{S.draft=null;createOrder({pickup:d.pickup,deliver:d.deliver,priority:d.priority,technician:d.technician.trim(),phone:d.phone,notes:d.notes.trim(),pickupBy:pu,deliverBy:de,items:items});});
 }
 
 /* ---------- Client: admin ---------- */
@@ -888,7 +949,7 @@ function job(o){
     const coll=st==="ACCEPTED",where=coll?"pickup":"delivery";
     const nextIs=!dd.photo?"photo":(!coll&&!dd.sig)?"sig":"go";
     h+='<div class="dsec"><p class="dlabel">1 · '+(coll?"Photo at the warehouse":"Photo at the site")+"</p>"+
-      (dd.photo?'<div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>"+(coll?"Pickup":"Delivery")+" photo taken "+fmtT(dd.photo)+"<br>Time and location stamped</span><button data-unphoto>Retake</button></div>"
+      (dd.photo?'<div class="thumbrow'+(FX.shot?" reveal":"")+'"><span class="thumb">'+SVG.cam+"</span><span>"+(coll?"Pickup":"Delivery")+" photo taken "+fmtT(dd.photo)+"<br>Time and location stamped</span><button data-unphoto>Retake</button></div>"
         :'<button class="photo" data-photo'+(nextIs==="photo"?" data-next":"")+">"+SVG.cam+"Take "+where+" photo</button>")+"</div>";
     h+='<div class="dsec" data-why="count"><p class="dlabel">2 · '+(coll?"Check the parts":"Hand over the parts")+"</p>"+(coll?"":'<p class="fhint" style="margin:-3px 0 2px">Counted against what you collected.</p>')+o.items.map((i,x)=>{
       const ex=expQ(o,i),q=dd.qty[x],off=q!==ex;
@@ -903,8 +964,8 @@ function job(o){
     f=err+'<div class="acts"><button class="btn primary" data-cp="'+o.id+'"'+(nextIs==="go"?" data-next":"")+">"+(coll?"Confirm collection":"Confirm delivery")+"</button></div>";
   }else if(st==="DELIVERED"){
     h+='<div class="dsec"><p class="dlabel">Proof of delivery</p><div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>Photo taken at the site · "+fmtT(o.deliveredAt)+"</span></div>"+
-      (o.signature?'<img class="sigimg" src="'+o.signature+'" alt="Signature">':"")+'<p class="fhint" style="margin:6px 0 0">Signed for by <b>'+esc(o.signedBy)+"</b> at "+fmtT(o.signedAt)+'</p></div><p class="fhint" style="margin:10px 4px 0">Closing the job seals the record for both sides.</p>';
-    f='<div class="acts"><button class="btn primary" data-cp4="'+o.id+'" data-next>Close the job</button></div>';
+      (o.signature?'<img class="sigimg" src="'+o.signature+'" alt="Signature">':"")+'<p class="fhint" style="margin:6px 0 0">Signed for by <b>'+esc(o.signedBy)+"</b> at "+fmtT(o.signedAt)+'</p></div><p class="fhint" style="margin:10px 4px 0">Closing seals the record for both sides and cannot be undone, so it takes a press and hold.</p>';
+    f='<div class="acts"><button class="btn primary hold" data-hold="'+o.id+'" data-next><span>Hold to close the job</span></button></div>';
   }
   return {top:top,body:h,foot:f};
 }
@@ -922,8 +983,10 @@ function confirmStep(o){
     else if(!dd.sig)e="Get a signature first. Hand the phone to whoever is receiving.";
   }
   if(e){dd.err=e;render();const el=$("#main .err");if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
-  if(coll)cp(o,"CP2",{qty:dd.qty.slice(),reason:dd.reason.slice(),photo:dd.photo});
-  else cp(o,"CP3",{qty:dd.qty.slice(),reason:dd.reason.slice(),photo:dd.photo,sig:dd.sig,name:dd.signer.trim()});
+  busy($("[data-cp]"),coll?"Saving collection…":"Saving delivery…",()=>{
+    if(coll)cp(o,"CP2",{qty:dd.qty.slice(),reason:dd.reason.slice(),photo:dd.photo});
+    else cp(o,"CP3",{qty:dd.qty.slice(),reason:dd.reason.slice(),photo:dd.photo,sig:dd.sig,name:dd.signer.trim()});
+  });
 }
 
 /* ---------- Order detail ---------- */
@@ -1027,16 +1090,15 @@ document.addEventListener("click",e=>{
   if(d.tab){S.tab=d.tab;S.open=null;render();return;}
   if(d.order&&!t.matches("button")){S.open=+d.order;render();return;}
   if(t.id==="back"){S.open=null;render();return;}
-  if(d.as){const p=d.as.split("|");assign(O(+p[0]),DRIVERS.find(x=>x.code===p[1]));return;}
-  if(d.acc){accept(O(+d.acc));return;}
+  if(d.as){const p=d.as.split("|");busy(t,"Offering…",()=>assign(O(+p[0]),DRIVERS.find(x=>x.code===p[1])));return;}
+  if(d.acc){busy(t,"Accepting…",()=>accept(O(+d.acc)));return;}
   if(has("dec")){S.dd.declining=true;S.dd.err=null;render();return;}
   if(has("deccancel")){S.dd.declining=false;S.dd.err=null;render();return;}
   if(d.decok){if(!S.dd.dreason){S.dd.err="Pick a reason. The control tower needs it to decide who to offer the job to next.";render();return;}decline(O(+d.decok),S.dd.dreason);return;}
-  if(has("photo")){S.dd.photo=now();S.dd.err=null;render();return;}
+  if(has("photo")){S.dd.photo=now();S.dd.err=null;FX.shot=1;render();return;}
   if(has("unphoto")){S.dd.photo=null;render();return;}
   if(has("qm")||has("qp")){const x=+(has("qm")?d.qm:d.qp);S.dd.qty[x]=Math.max(0,S.dd.qty[x]+(has("qm")?-1:1));S.dd.err=null;render();return;}
   if(d.cp){confirmStep(O(+d.cp));return;}
-  if(d.cp4){cp(O(+d.cp4),"CP4");return;}
   if(d.dj){S.djob=+d.dj;render();return;}
   if(d.pri){S.draft.priority=d.pri;render();return;}
   if(t.id==="addLine"){S.draft.items.push({sku:"",qty:1});render();return;}
