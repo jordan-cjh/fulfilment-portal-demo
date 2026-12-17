@@ -399,6 +399,49 @@ canvas.sig{width:100%;height:110px;border:1px dashed var(--rule-2);border-radius
 .tl .e.next .t{font-weight:600;color:var(--ink-3);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
 .tl .e.next .tk i{background:var(--surface);border:2px dashed var(--rule-2);box-shadow:none}
 .tl .e.next .b b{font-weight:500;color:var(--ink-3);font-style:italic}
+.dtf{position:relative}
+.dtbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font:inherit;font-size:.91rem;text-align:left;padding:8px 10px;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer}
+.dtbtn.ph{color:var(--ink-3)}
+.dtbtn .ic{width:16px;height:16px;color:var(--ink-2);flex:none}
+.dtbtn:focus-visible,.dtbtn[aria-expanded="true"]{outline:2px solid var(--accent);outline-offset:-1px}
+.field.bad .dtbtn{border-color:var(--bad);background:var(--bad-soft)}
+.dpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(372px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-3);padding:12px}
+.dpop.anim{animation:dpin .16s ease-out}
+@media(max-width:600px){
+  .dpop{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:200;box-shadow:0 0 0 100vmax rgba(13,18,25,.4),var(--sh-3)}
+  .dpop.anim{animation:dpup .22s ease-out}
+  .dpmain{grid-template-columns:1fr 84px}
+  .dpdays button{height:40px;font-size:.95rem}
+  .dpt{height:282px}
+  .dpt button{height:36px}
+  .dpfoot .btn{padding:10px 16px}
+}
+@keyframes dpup{from{transform:translateY(100%)}}
+@keyframes dpin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.dpop{animation:none}}
+.dpmain{display:grid;grid-template-columns:1fr 76px;gap:12px}
+.dphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dphead b{font-size:.9rem}
+.dphead button{appearance:none;border:0;background:none;width:30px;height:30px;border-radius:8px;font-size:1.2rem;color:var(--ink-2);cursor:pointer}
+.dphead button:hover:not(:disabled){background:var(--surface-2)}
+.dphead button:disabled{opacity:.3;cursor:default}
+.dpwk,.dpdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dpwk span{font-size:.72rem;font-weight:600;color:var(--ink-3);padding:2px 0 4px}
+.dpdays button,.dpt button{appearance:none;border:0;background:none;font:inherit;font-size:.86rem;color:var(--ink);border-radius:8px;cursor:pointer}
+.dpdays button{height:32px;position:relative}
+.dpdays button:hover:not(:disabled),.dpt button:hover:not(:disabled){background:var(--accent-soft)}
+.dpdays button.today::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.dpdays button.on,.dpt button.on{background:var(--accent);color:#fff;font-weight:600}
+.dpdays button.on::after{background:#fff}
+.dpdays button:disabled,.dpt button:disabled{color:var(--ink-3);opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.dptime{border-left:1px solid var(--rule);padding-left:10px;min-width:0}
+.dpt-h{margin:6px 0 9px;font-size:.78rem;font-weight:600;color:var(--ink-3);text-align:center}
+.dpt{height:236px;overflow-y:auto;display:grid;gap:2px;align-content:start;scrollbar-width:thin}
+.dpt button{height:30px;width:100%}
+.dpnone{font-size:.78rem;color:var(--ink-3);text-align:center;margin:20px 0 0;line-height:1.3}
+.dpfoot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+.dpsum{flex:1;min-width:0;font-size:.8rem;color:var(--ink-3)}
+.dpsum.set{color:var(--ink);font-weight:600}
 .fmsg.fadj{color:var(--warn);font-weight:500;font-size:.76rem}
 #steps{scroll-margin-top:20px}
 .qn{flex:0 0 4.6rem;text-align:right}
@@ -549,7 +592,7 @@ const KEY="cfp-demo-v2";
 let DB,S,H=[];
 function fresh(){
   DB={orders:[],seq:1000};
-  S={role:"tech",tab:"new",open:null,draft:null,flash:null,step:0,focus:null,dd:null,djob:null};H=[];
+  S={role:"tech",tab:"new",open:null,draft:null,flash:null,step:0,focus:null,dd:null,djob:null,dp:null};H=[];
 }
 /* Every action that moves the order forward saves what came before, so the demo can step back. */
 function snap(what){H.push({db:JSON.stringify(DB),draft:S.draft?JSON.stringify(S.draft):null,what:what});if(H.length>15)H.shift();}
@@ -566,7 +609,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({DB:DB,S:Object.assi
 function load(){
   try{
     const x=JSON.parse(localStorage.getItem(KEY)||"null");
-    if(x&&x.DB&&Array.isArray(x.DB.orders)&&x.S&&roleOf(x.S.role)){DB=x.DB;S=x.S;H=Array.isArray(x.H)?x.H:[];S.flash=null;return true;}
+    if(x&&x.DB&&Array.isArray(x.DB.orders)&&x.S&&roleOf(x.S.role)){DB=x.DB;S=x.S;H=Array.isArray(x.H)?x.H:[];S.flash=null;S.dp=null;return true;}
   }catch(e){}
   return false;
 }
@@ -701,7 +744,7 @@ function onStep(){
   return S.role===st.role&&(S.step!==1||S.open===S.focus||S.open==null)&&(S.step!==0||S.tab==="new"&&!S.open)&&((S.step!==2&&S.step!==3)||(S.dtab||"job")==="job");
 }
 function gotoStep(){
-  const i=progress(),st=STEPS[i];
+  const i=progress(),st=STEPS[i];S.dp=null;
   S.step=i;S.role=st.role;S.tab=st.tab;S.open=(st.open&&S.focus)?S.focus:null;S.flash=null;
   if(st.role==="driver"&&S.focus){S.djob=S.focus;S.dtab="job";S.dview=null;}
   render();scrollApp();
@@ -796,6 +839,8 @@ function render(){
   if(FX.shot){const ph=$("#phone");if(ph)ph.classList.add("shutter");}
   FX={};
   wirePad();wireHold();decorate();tug();save();
+  const dl=$(".dpt");if(dl){const b=dl.querySelector(".on")||dl.querySelector("button:not(:disabled)");if(b)dl.scrollTop=Math.max(0,b.offsetTop-dl.offsetTop-6);}
+  if(S.dp)S.dp.anim=0;
 }
 function renderGuide(){
   if(progress()===4){const r=S.r4||(S.r4={});if(S.open===S.focus)r.rec=1;if(r.rec)r[roleOf(S.role).org]=1;if(S.role==="driver"&&S.dtab==="today")r.day=1;}
@@ -932,14 +977,49 @@ function patchErrs(){
     w.classList.toggle("bad",!!e);
     if(m){m.className="fmsg "+(e?"ferr":a?"fadj":"fhint");m.textContent=e||a||w.dataset.hint||"";}
   });
-  const db=$("#f-deliverBy");if(db)db.min=minDeliver(d);
   const n=Object.keys(d.errs).length,fe=$("#formerr");
   if(fe){fe.hidden=!(d.tried&&n);fe.textContent="Fix the highlighted field"+(n>1?"s":"")+" to submit.";}
   save();
 }
 const minTime=()=>toInput(Math.ceil(now()/(5*MIN))*5*MIN);
-/* The picker greys out past dates but can't grey out times, so a time outside the rules snaps to the earliest allowed one. */
+/* Earliest allowed values. The picker greys out anything earlier. */
 const minDeliver=d=>{const m=minTime(),p=d.pickupBy?toInput(fromInput(d.pickupBy)+15*MIN):"";return p>m?p:m;};
+/* Date and time picker: a calendar and a time list, set only when the user presses Select. */
+const SLOTS=[];for(let h=0;h<24;h++)for(let m=0;m<60;m+=15)SLOTS.push(pad2(h)+":"+pad2(m));
+const dpMin=k=>k==="pickupBy"?minTime():minDeliver(S.draft);
+function dtField(k){
+  const d=S.draft,v=d[k],dp=S.dp&&S.dp.k===k?S.dp:null;
+  return '<div class="dtf"><button type="button" class="dtbtn'+(v?"":" ph")+'" id="f-'+k+'" data-dpopen="'+k+'" aria-haspopup="dialog" aria-expanded="'+!!dp+'"><span>'+(v?esc(fmtDTL(v)):"Select date and time")+"</span>"+CAL_IC+"</button>"+(dp?dpPanel(dp):"")+"</div>";
+}
+const CAL_IC='<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.6"/><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6"/></svg>';
+const fmtDTL=v=>{const t=fromInput(v);return new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+", "+fmtT(t);};
+function dpPanel(dp){
+  const min=dpMin(dp.k),minD=min.slice(0,10),today=toInput(now()).slice(0,10);
+  const first=new Date(dp.y,dp.m,1),off=(first.getDay()+6)%7,n=new Date(dp.y,dp.m+1,0).getDate();
+  const ym=dp.y+"-"+pad2(dp.m+1),canPrev=ym>minD.slice(0,7);
+  const dayOK=x=>x>minD||(x===minD&&SLOTS.some(t=>x+"T"+t>=min));
+  let cal="";for(let i=0;i<off;i++)cal+="<span></span>";
+  for(let i=1;i<=n;i++){const x=ym+"-"+pad2(i),ok=dayOK(x);
+    cal+='<button type="button" data-dpday="'+x+'"'+(ok?"":" disabled")+' class="'+(x===dp.day?"on":"")+(x===today?" today":"")+'" aria-label="'+x+'">'+i+"</button>";}
+  const times=dp.day?SLOTS.map(t=>{const ok=dp.day+"T"+t>=min;return '<button type="button" data-dptime="'+t+'"'+(ok?"":" disabled")+(t===dp.time?' class="on"':"")+">"+t+"</button>";}).join("")
+    :'<p class="dpnone">Pick a date first</p>';
+  const pick=dp.day&&dp.time?fmtDTL(dp.day+"T"+dp.time):"Choose a date and a time";
+  return '<div class="dpop'+(dp.anim?" anim":"")+'" role="dialog" aria-label="Choose date and time"><div class="dpmain"><div class="dpcal">'+
+    '<div class="dphead"><button type="button" data-dpnav="-1" aria-label="Previous month"'+(canPrev?"":" disabled")+'>‹</button><b>'+first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})+'</b><button type="button" data-dpnav="1" aria-label="Next month">›</button></div>'+
+    '<div class="dpwk"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div><div class="dpdays">'+cal+"</div></div>"+
+    '<div class="dptime"><p class="dpt-h">Time</p><div class="dpt">'+times+"</div></div></div>"+
+    '<div class="dpfoot"><span class="dpsum'+(dp.day&&dp.time?" set":"")+'">'+esc(pick)+'</span><button type="button" class="btn sm ghost" data-dpcancel>Cancel</button><button type="button" class="btn sm primary" data-dpok'+(dp.day&&dp.time?"":" disabled")+">Select</button></div></div>";
+}
+function dpOpen(k){
+  const v=S.draft[k],min=dpMin(k),base=v||min,dt=new Date(fromInput(base));
+  S.dp={k:k,y:dt.getFullYear(),m:dt.getMonth(),day:v?v.slice(0,10):null,time:v?v.slice(11,16):null,anim:1};render();
+}
+function dpSelect(){
+  const dp=S.dp,dr=S.draft;if(!dp||!dp.day||!dp.time)return;
+  dr[dp.k]=dp.day+"T"+dp.time;dr.touched=dr.touched||{};dr.touched[dp.k]=1;
+  if(dp.k==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
+  S.dp=null;liveCheck();render();const b=$("#f-"+dp.k);if(b)b.focus();
+}
 function newForm(){
   if(!S.draft)S.draft=newDraft();
   const d=S.draft,sel=(k,list,ph)=>'<select id="f-'+k+'" data-f="'+k+'"><option value="">'+ph+"</option>"+list.map(x=>"<option"+(x===d[k]?" selected":"")+">"+esc(x)+"</option>").join("")+"</select>";
@@ -950,8 +1030,8 @@ function newForm(){
    '<div class="g2">'+fld("pickup","Collect from",sel("pickup",DEPOTS,"Select a warehouse…"),{req:1})+fld("deliver","Deliver to",sel("deliver",SITES,"Select a job site…"),{req:1})+"</div>"+
    '<div class="sechead" data-why="deadlines"><b>Deadlines</b><span>Kuala Lumpur time. Both are tracked; delivery is measured from collection.</span></div>'+
    '<div class="g3">'+
-     fld("pickupBy","Pick up by",'<input type="datetime-local" id="f-pickupBy" data-f="pickupBy" min="'+minTime()+'" step="300" value="'+esc(d.pickupBy)+'">',{req:1,hint:"Collected from the warehouse by"})+
-     fld("deliverBy","Deliver by",'<input type="datetime-local" id="f-deliverBy" data-f="deliverBy" min="'+minDeliver(d)+'" step="300" value="'+esc(d.deliverBy)+'">',{req:1,hint:"On site with the technician by"})+
+     fld("pickupBy","Pick up by",dtField("pickupBy"),{req:1,hint:"Collected from the warehouse by"})+
+     fld("deliverBy","Deliver by",dtField("deliverBy"),{req:1,hint:"On site with the technician by"})+
      '<div class="field'+(d.errs.priority?" bad":"")+'" data-why="pri"><span class="flabel">Priority <span class="req">*</span></span><div class="seg'+(d.errs.priority?" bad":"")+'"><button type="button" data-pri="NORMAL" aria-pressed="'+(d.priority==="NORMAL")+'">Normal</button><button type="button" data-pri="URGENT" aria-pressed="'+(d.priority==="URGENT")+'">Urgent</button></div>'+
        (d.errs.priority?'<span class="ferr">'+esc(d.errs.priority)+"</span>":'<span class="fhint">'+(d.priority==="URGENT"?"Jumps the queue. Use for a stopped lift.":d.priority==="NORMAL"?"Worked to your deadlines.":"Choose one.")+"</span>")+"</div>"+
    "</div>"+
@@ -1270,14 +1350,21 @@ function wirePad(){
 
 /* ---------- Events (delegated) ---------- */
 /* A design note closes on any click outside it, or on Esc. */
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#notepanel").hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#notepanel").hidden=true;if(S.dp){const k=S.dp.k;S.dp=null;render();const b=$("#f-"+k);if(b)b.focus();}}});
 document.addEventListener("click",e=>{
   const np=$("#notepanel");if(!np.hidden&&!np.contains(e.target))np.hidden=true;
+  if(S.dp&&!e.target.closest(".dpop,[data-dpopen]")){S.dp=null;render();}
   const t=e.target.closest("button,.row[data-order]");if(!t||t.classList.contains("pin"))return;
   const d=t.dataset,has=k=>k in d;
   if(t.id==="guideNext"){gotoStep(+d.to);return;}
   if(t.id==="guideReset"||t.id==="resetBtn"){resetAll();return;}
   if(t.id==="guideBack"){goBack();return;}
+  if(d.dpopen){if(S.dp&&S.dp.k===d.dpopen){S.dp=null;render();}else dpOpen(d.dpopen);return;}
+  if(d.dpnav&&S.dp){let m=S.dp.m+ +d.dpnav,y=S.dp.y;if(m<0){m=11;y--;}if(m>11){m=0;y++;}S.dp.m=m;S.dp.y=y;render();return;}
+  if(d.dpday&&S.dp){S.dp.day=d.dpday;if(S.dp.time&&d.dpday+"T"+S.dp.time<dpMin(S.dp.k))S.dp.time=null;render();return;}
+  if(d.dptime&&S.dp){S.dp.time=d.dptime;render();return;}
+  if(has("dpcancel")){const k=S.dp&&S.dp.k;S.dp=null;render();const b=k&&$("#f-"+k);if(b)b.focus();return;}
+  if(has("dpok")){dpSelect();return;}
   if(t.id==="clearForm"){S.draft=newDraft();render();return;}
   if(d.withdraw){withdraw(O(+d.withdraw));return;}
   if(d.release){release(O(+d.release));return;}
@@ -1332,11 +1419,6 @@ document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
   if(d.f&&S.draft){
     const dr=S.draft;dr.touched=dr.touched||{};dr.adj=dr.adj||{};
-    if((d.f==="pickupBy"||d.f==="deliverBy")&&t.value){
-      const lo=d.f==="pickupBy"?minTime():minDeliver(dr);
-      if(t.value<lo){t.value=lo;dr.adj[d.f]=d.f==="pickupBy"?"That time has passed. Set to "+fmtDT(fromInput(lo))+".":"Set to "+fmtDT(fromInput(lo))+", after Pick up by.";}
-      else delete dr.adj[d.f];
-    }
     dr[d.f]=t.value;dr.touched[d.f]=1;
     if(d.f==="pickupBy"&&dr.deliverBy)dr.touched.deliverBy=1;
     liveCheck();patchErrs();renderGuide();return;
