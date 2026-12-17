@@ -581,7 +581,7 @@ const st0=()=>{const o=focusOrder();return o?o.status:null;};
 const STEPS=[
   {l:"Order",d:"Technician",role:"tech",tab:"new",go:"Open the order form",
    who:"You're the field technician. You need a part on site today.",
-   todo:[["Pick a part and a quantity"],["Check the Pick up by and Deliver by times"],["Submit the order"]],
+   todo:[["Pick a part and a quantity",()=>!!S.draft&&S.draft.items.some(i=>i.sku)],["Check the Pick up by and Deliver by times",()=>!!(S.draft&&S.draft.seenTimes)],["Submit the order"]],
    tip:"Submit with a field missing to see the form checks.",
    done:"Order placed. It's on the control tower board."},
   {l:"Assign",d:"Control tower",role:"tower",tab:"board",open:true,go:"Open the control tower",
@@ -591,7 +591,7 @@ const STEPS=[
    done:"Offered to Arun. The job is on his phone."},
   {l:"Collect",d:"Driver app",role:"driver",tab:"jobs",go:"Open Arun's phone",
    who:"You're Arun, the driver, at the warehouse.",
-   todo:[["Accept the job",()=>st0()==="ACCEPTED"],["Take the pickup photo",()=>st0()==="ACCEPTED"&&dd0()&&!!dd0().photo],["Check the parts count"],["Confirm collection"]],
+   todo:[["Accept the job",()=>st0()==="ACCEPTED"],["Take the pickup photo",()=>st0()==="ACCEPTED"&&dd0()&&!!dd0().photo],["Check the parts count",()=>{const d=dd0(),o=focusOrder();return st0()==="ACCEPTED"&&!!d&&!!d.photo&&d.qty.some(q=>q>0)&&o.items.every((i,x)=>{const ex=expQ(o,i);return d.qty[x]===ex||(d.qty[x]<ex&&!!d.reason[x]);});}],["Confirm collection"]],
    tip:"Lower a count. The app asks the driver what happened.",
    done:"Parts collected and on the van."},
   {l:"Deliver",d:"Driver app",role:"driver",tab:"jobs",go:"Open Arun's phone",
@@ -601,7 +601,7 @@ const STEPS=[
    done:"Delivered, signed for and closed."},
   {l:"Record",d:"Both sides",role:"admin",tab:"overview",open:true,go:"Open the finished record",
    who:"Done. This is the finished record, with proof at every step.",
-   todo:[["Read the timeline, photos and signature"],["Switch roles above to compare the client and logistics views"]],
+   todo:[["Read the timeline, photos and signature",()=>!!(S.r4&&S.r4.rec)],["Switch roles above to compare the client and logistics views",()=>!!(S.r4&&S.r4.client&&S.r4.lgx)]],
    tip:"Turn on Design notes in the app bar to see why each screen works the way it does.",
    done:null}
 ];
@@ -712,6 +712,7 @@ function render(){
   wirePad();wireHold();decorate();tug();save();
 }
 function renderGuide(){
+  if(progress()===4){const r=S.r4||(S.r4={});if(S.open===S.focus)r.rec=1;if(r.rec)r[roleOf(S.role).org]=1;}
   const p=progress(),st=STEPS[p],nx=$("#guideNext"),o=focusOrder();
   S.step=p;
   $("#steps").innerHTML=STEPS.map((s,i)=>{
@@ -1106,8 +1107,13 @@ document.addEventListener("click",e=>{
   if(t.id==="go"){submitOrder();return;}
   if(t.id==="sc"){const p=$("#sp");if(p)p.getContext("2d").clearRect(0,0,p.width,p.height);if(S.dd){S.dd.sig=null;render();}return;}
 });
+function seeTimes(t){
+  if(S.draft&&!S.draft.seenTimes&&(t.dataset.f==="pickupBy"||t.dataset.f==="deliverBy")){S.draft.seenTimes=true;renderGuide();save();}
+}
+document.addEventListener("focusin",e=>seeTimes(e.target));
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
+  seeTimes(t);
   if(d.f&&S.draft){
     let v=t.value;
     if(d.f==="phone"){v=v.replace(/\D/g,"").replace(/^0+/,"").slice(0,11);if(t.value!==v)t.value=v;}
@@ -1118,8 +1124,9 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
+  seeTimes(t);
   if(d.part!=null&&S.draft){S.draft.items[+d.part].sku=t.value;delete S.draft.errs.items;render();}
-  if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;if(S.dd.err){S.dd.err=null;render();}else save();}
+  if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;if(S.dd.err){S.dd.err=null;render();}else{renderGuide();save();}}
   if(t.id==="dreason"&&S.dd){S.dd.dreason=t.value;if(S.dd.err){S.dd.err=null;render();}else save();}
   if(d.f&&S.draft&&S.draft.errs[d.f]){delete S.draft.errs[d.f];render();}
 });
