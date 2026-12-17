@@ -265,6 +265,12 @@ a{color:var(--accent)}
 .dbody::-webkit-scrollbar{display:none}
 .dfoot{flex:none;padding:10px 14px 6px;background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -10px 20px -16px rgba(13,18,25,.4)}
 .dfoot .err{margin:0 0 9px}
+.dneed{margin:0 0 8px;font-size:.82rem;line-height:1.35;color:var(--warn)}
+.dneed b{font-weight:600}
+.dready{margin:0 0 8px;font-size:.82rem;font-weight:600;color:var(--ok)}
+.btn.primary.wait{opacity:.6}
+.why.need{box-shadow:inset 0 0 0 1px var(--warn)}
+.why .rq{float:right;font-size:.7rem;font-weight:600;color:#fff;background:var(--warn);border-radius:99px;padding:0 7px}
 .dfoot .acts{display:flex;gap:8px}
 .dfoot .acts .btn{padding-block:12px;border-radius:12px;font-size:.95rem}
 .dfoot .acts .btn.primary{flex:1}
@@ -1043,14 +1049,14 @@ function job(o){
     h+='<div class="dsec" data-why="count"><p class="dlabel">2 · '+(coll?"Check the parts":"Hand over the parts")+"</p>"+(coll?"":'<p class="fhint" style="margin:-3px 0 2px">Counted against what you collected.</p>')+o.items.map((i,x)=>{
       const ex=expQ(o,i),q=dd.qty[x],off=q!==ex;
       let why="";
-      if(q<ex)why='<div class="why"><label for="rs'+x+'">'+(ex-q)+" fewer than "+(coll?"ordered":"collected")+". What happened?</label><select id=\"rs"+x+'" data-rsn="'+x+'"><option value="">Select a reason…</option>'+(coll?R_PICK:R_DROP).map(r=>"<option"+(r===dd.reason[x]?" selected":"")+">"+esc(r)+"</option>").join("")+"</select></div>";
+      if(q<ex)why='<div class="why'+(dd.reason[x]?"":" need")+'"><label for="rs'+x+'">'+(ex-q)+" fewer than "+(coll?"ordered":"collected")+". What happened?"+(dd.reason[x]?"":' <span class="rq">Required</span>')+'</label><select id="rs'+x+'" data-rsn="'+x+'"><option value="">Select a reason…</option>'+(coll?R_PICK:R_DROP).map(r=>"<option"+(r===dd.reason[x]?" selected":"")+">"+esc(r)+"</option>").join("")+"</select></div>";
       else if(q>ex)why='<div class="why"><p>'+(coll?"Only "+ex+" ordered. Extra can't be recorded; the control tower has to amend the order first.":"You collected "+ex+". More can't be delivered than was picked up.")+"</p></div>";
       return '<div class="part"><div class="top"><span class="nm">'+esc(i.desc)+"<small>"+esc(i.sku)+'</small></span><span class="stepper'+(off?" off":"")+'"><button data-qm="'+x+'" aria-label="Less">−</button><b>'+q+'</b><button data-qp="'+x+'" aria-label="More">+</button></span><span class="of">of '+ex+"</span></div>"+why+"</div>";
     }).join("")+"</div>";
-    if(!coll)h+='<div class="dsec" data-why="sign"><p class="dlabel">3 · Signature</p><div class="field" style="margin-bottom:7px"><input id="sn" placeholder="Name of the person receiving" value="'+esc(dd.signer)+'" aria-label="Received by"></div>'+
+    if(!coll)h+='<div class="dsec" data-why="sign"><p class="dlabel">3 · Signature</p><div class="field" style="margin-bottom:7px"><input id="sn" placeholder="Name of the person receiving" value="'+esc(dd.signer)+'" aria-label="Received by"><span class="ferr" id="snerr"'+(dd.signer.trim()?" hidden":"")+'>Enter the receiver’s name.</span></div>'+
       '<div class="sigwrap"'+(nextIs==="sig"?" data-next":"")+'><canvas class="sig" id="sp" width="560" height="220" aria-label="Signature pad"></canvas></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="fhint">'+(dd.sig?"Signed ✓":"Sign with your mouse or finger")+'</span><button class="btn sm ghost" id="sc">Clear</button></div></div>';
-    f=err+'<div class="acts"><button class="btn primary" data-cp="'+o.id+'"'+(nextIs==="go"?" data-next":"")+">"+(coll?"Confirm collection":"Confirm delivery")+"</button></div>";
+    f=dFoot(o);
   }else if(st==="DELIVERED"){
     h+='<div class="dsec"><p class="dlabel">Proof of delivery</p><div class="thumbrow"><span class="thumb">'+SVG.cam+"</span><span>Photo taken at the site · "+fmtT(o.deliveredAt)+"</span></div>"+
       (o.signature?'<img class="sigimg" src="'+o.signature+'" alt="Signature">':"")+'<p class="fhint" style="margin:6px 0 0">Signed for by <b>'+esc(o.signedBy)+"</b> at "+fmtT(o.signedAt)+'</p></div><p class="fhint" style="margin:10px 4px 0">Closing seals the record for both sides and cannot be undone, so it takes a press and hold.</p>';
@@ -1058,19 +1064,37 @@ function job(o){
   }
   return {top:top,body:h,foot:f};
 }
+/* What still stands between the driver and Confirm. Shown live above the button, and as the error on tap. */
+function dIssues(o){
+  const dd=S.dd,coll=o.status==="ACCEPTED",out=[];
+  if(!dd.photo)out.push([(coll?"pickup":"delivery")+" photo","Take the "+(coll?"pickup":"delivery")+" photo first. It's the proof of what "+(coll?"left the warehouse.":"arrived on site.")]);
+  if(coll&&dd.qty.every(q=>q===0))out.push(["at least one part","Nothing has been collected. If none of the parts are there, report it to the control tower instead."]);
+  o.items.forEach((i,x)=>{
+    const ex=expQ(o,i),q=dd.qty[x];
+    if(q>ex)out.push(["count for "+i.desc,coll?"Only "+ex+" × "+i.desc+" ordered. Bring the count back to "+ex+".":"You collected "+ex+" × "+i.desc+". More can't be delivered than was picked up."]);
+    else if(q<ex&&!dd.reason[x])out.push(["reason for "+i.desc,i.desc+": "+(ex-q)+" fewer than "+(coll?"ordered":"collected")+". Choose what happened so it can be followed up."]);
+  });
+  if(!coll){
+    if(!dd.signer.trim())out.push(["receiver's name","Enter the name of the person receiving the parts."]);
+    if(!dd.sig)out.push(["signature","Get a signature first. Hand the phone to whoever is receiving."]);
+  }
+  return out;
+}
+/* The pinned action bar: a live "still needed" line, or the error after a tap, then the button. */
+function dFoot(o){
+  const dd=S.dd,coll=o.status==="ACCEPTED",is=dIssues(o),nextIs=!dd.photo?"photo":(!coll&&!dd.sig)?"sig":"go";
+  const line=dd.err?'<div class="err" role="alert">'+esc(dd.err)+"</div>"
+    :is.length?'<p class="dneed" aria-live="polite"><b>Still needed:</b> '+esc(is.map(x=>x[0]).join(", "))+"</p>"
+    :'<p class="dready" aria-live="polite">✓ Ready to confirm</p>';
+  return line+'<div class="acts"><button class="btn primary'+(is.length?" wait":"")+'" data-cp="'+o.id+'"'+(nextIs==="go"?" data-next":"")+">"+(coll?"Confirm collection":"Confirm delivery")+"</button></div>";
+}
+function patchFoot(){
+  const o=S.dd&&O(S.dd.oid),ft=$("#phone .dfoot");
+  if(!o||!ft||!(o.status==="ACCEPTED"||o.status==="PICKED_UP"))return;
+  ft.innerHTML=dFoot(o);tug();
+}
 function confirmStep(o){
-  const dd=S.dd,coll=o.status==="ACCEPTED";let e=null;
-  if(!dd.photo)e="Take the "+(coll?"pickup":"delivery")+" photo first. It's the proof of what "+(coll?"left the warehouse.":"arrived on site.");
-  if(!e&&coll&&dd.qty.every(q=>q===0))e="Nothing has been collected. If none of the parts are there, report it to the control tower instead.";
-  if(!e)for(let x=0;x<o.items.length;x++){
-    const i=o.items[x],ex=expQ(o,i),q=dd.qty[x];
-    if(q>ex){e=coll?"Only "+ex+" × "+i.desc+" ordered. Bring the count back to "+ex+".":"You collected "+ex+" × "+i.desc+". More can't be delivered than was picked up.";break;}
-    if(q<ex&&!dd.reason[x]){e=i.desc+": "+(ex-q)+" fewer than "+(coll?"ordered":"collected")+". Choose what happened so it can be followed up.";break;}
-  }
-  if(!e&&!coll){
-    if(!dd.signer.trim())e="Enter the name of the person receiving the parts.";
-    else if(!dd.sig)e="Get a signature first. Hand the phone to whoever is receiving.";
-  }
+  const dd=S.dd,coll=o.status==="ACCEPTED",is=dIssues(o),e=is.length?is[0][1]:null;
   if(e){dd.err=e;render();const el=$("#main .err");if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});return;}
   busy($("[data-cp]"),coll?"Saving collection…":"Saving delivery…",()=>{
     if(coll)cp(o,"CP2",{qty:dd.qty.slice(),reason:dd.reason.slice(),photo:dd.photo});
@@ -1153,7 +1177,7 @@ function wirePad(){
   pad.onpointermove=e=>{if(!drawing)return;e.preventDefault();const p=pt(e);c.lineTo(p[0],p[1]);c.stroke();drew=true;};
   pad.onpointerup=pad.onpointercancel=()=>{
     drawing=false;
-    if(drew){drew=false;const had=!!S.dd.sig;S.dd.sig=pad.toDataURL("image/png");S.dd.err=null;save();if(!had)render();}
+    if(drew){drew=false;const had=!!S.dd.sig;S.dd.sig=pad.toDataURL("image/png");S.dd.err=null;save();if(!had)render();else patchFoot();}
   };
 }
 
@@ -1211,7 +1235,7 @@ document.addEventListener("input",e=>{
     if(S.draft.errs[d.f]){liveCheck();patchErrs();}else save();
   }
   if(d.qty!=null&&S.draft){S.draft.items[+d.qty].qty=Math.max(1,parseInt(t.value,10)||1);save();}
-  if(t.id==="sn"&&S.dd){S.dd.signer=t.value;save();}
+  if(t.id==="sn"&&S.dd){S.dd.signer=t.value;S.dd.err=null;const se=$("#snerr");if(se)se.hidden=!!t.value.trim();t.closest(".field").classList.toggle("bad",!t.value.trim());patchFoot();renderGuide();save();}
 });
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
@@ -1221,7 +1245,7 @@ document.addEventListener("change",e=>{
     liveCheck();patchErrs();renderGuide();return;
   }
   if(d.part!=null&&S.draft){S.draft.items[+d.part].sku=t.value;(S.draft.touched=S.draft.touched||{}).items=1;liveCheck();render();}
-  if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;if(S.dd.err){S.dd.err=null;render();}else{renderGuide();save();}}
+  if(d.rsn!=null&&S.dd){S.dd.reason[+d.rsn]=t.value;S.dd.err=null;render();}
   if(t.id==="dreason"&&S.dd){S.dd.dreason=t.value;if(S.dd.err){S.dd.err=null;render();}else save();}
 });
 
